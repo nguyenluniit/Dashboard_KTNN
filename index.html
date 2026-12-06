@@ -54,24 +54,11 @@
       color: #0F172A;
       -webkit-font-smoothing: antialiased;
     }
-    ::-webkit-scrollbar {
-      width: 7px;
-      height: 7px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #EEF2F1;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #CBD5E1;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #94A3B8;
-    }
-    .modal-backdrop {
-      backdrop-filter: blur(4px);
-      transition: opacity 0.2s ease;
-    }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #EEF2F1; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+    .modal-backdrop { backdrop-filter: blur(4px); transition: opacity 0.2s ease; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -85,11 +72,15 @@
         <span class="hidden sm:inline text-white/40">|</span>
         <span class="hidden sm:inline text-white font-semibold">CÔNG TY TNHH PHÁT TRIỂN CAO SU PHƯỚC HÒA KAMPONG THOM</span>
       </div>
-      <div class="flex items-center gap-3 text-emerald-50">
-        <span class="inline-flex items-center gap-1.5 bg-black/20 px-3 py-0.5 rounded-full border border-white/15">
-          <i data-lucide="refresh-cw" class="w-3 h-3 text-emerald-300"></i>
-          <span>Dữ liệu cập nhật: <strong class="text-white">05/12/2026</strong></span>
+      <div class="flex items-center gap-2.5 text-emerald-50">
+        <span id="sync-badge" class="inline-flex items-center gap-1.5 bg-black/25 px-3 py-0.5 rounded-full border border-white/15">
+          <i id="sync-icon" data-lucide="refresh-cw" class="w-3 h-3 text-emerald-300"></i>
+          <span id="sync-status-text">Dữ liệu nền: <strong class="text-white">05/12/2026</strong></span>
         </span>
+        <button onclick="fetchLiveGoogleSheetsData(true)" title="Đồng bộ lại số liệu từ Google Sheets" class="inline-flex items-center gap-1 bg-white/15 hover:bg-white/25 text-white px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-all cursor-pointer">
+          <i data-lucide="cloud-download" class="w-3 h-3"></i>
+          <span>Đồng bộ</span>
+        </button>
       </div>
     </div>
   </div>
@@ -101,35 +92,27 @@
 
         <!-- Left: VRG PHK Official Vector Logo + Department Name -->
         <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5">
-          <!-- Accurate Vector Recreation of VRG RUBBER - PHUOC HOA KAMPONG THOM Logo -->
           <div class="flex items-center select-none shrink-0">
             <svg class="h-12 sm:h-14 w-auto" viewBox="0 0 435 135" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo VRG Rubber Phước Hòa Kampong Thom">
-              <!-- Stylized Double Rubber Leaves / Latex Flow Curves (Left) -->
               <g transform="translate(6, 5)">
-                <!-- Upper Right Leaf / Flow -->
                 <path d="M47 4C38 16 34 32 42 47C50 61 70 70 73 89C75 102 69 113 60 122C75 114 86 98 86 79C86 57 68 45 56 31C47 21 45 12 47 4Z" fill="#157347"/>
-                <!-- Upper Left Main Leaf / Flow -->
                 <path d="M42 0C23 14 11 34 13 56C14 73 28 83 40 94C50 103 54 114 49 124C59 116 65 102 63 87C61 70 44 59 35 45C27 32 31 14 42 0Z" fill="#157347"/>
-                <!-- Lower Left Leaf Blade -->
                 <path d="M13 64C11 78 17 91 28 101C37 109 43 117 42 126C49 118 50 106 44 96C37 85 22 77 13 64Z" fill="#157347"/>
               </g>
-              <!-- VRG RUBBER Bold Typography -->
               <text x="108" y="69" fill="#157347" font-family="'Be Vietnam Pro', 'Inter', Arial, sans-serif" font-weight="800" font-size="43" letter-spacing="1.2">VRG RUBBER</text>
-              <!-- PHUOC HOA KAMPONG THOM Subtitle -->
               <text x="110" y="99" fill="#157347" font-family="'Be Vietnam Pro', 'Inter', Arial, sans-serif" font-weight="500" font-size="20.2" letter-spacing="0.6">PHUOC HOA KAMPONG THOM</text>
             </svg>
           </div>
 
           <div class="hidden sm:block h-11 w-px bg-slate-200"></div>
 
-          <!-- Department Title & Subtitle -->
           <div>
             <div class="flex flex-wrap items-center gap-2 mb-1">
               <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-sci-600 bg-sci-50 px-2.5 py-0.5 rounded-full border border-sci-100">
                 <i data-lucide="sprout" class="w-3 h-3 text-vrg-600"></i>
                 <span>Cổng Dữ Liệu Chuyên Môn</span>
               </span>
-              <span class="text-[11px] font-semibold text-vrg-700 bg-vrg-50 px-2.5 py-0.5 rounded-full border border-vrg-200/70">
+              <span id="header-scale-badge" class="text-[11px] font-semibold text-vrg-700 bg-vrg-50 px-2.5 py-0.5 rounded-full border border-vrg-200/70">
                 415 Lô · 7.664,28 ha
               </span>
             </div>
@@ -201,19 +184,19 @@
               </div>
             </div>
             <div class="flex items-baseline gap-1.5">
-              <span class="text-2xl font-extrabold text-slate-900 tabular-nums">9.648,33</span>
-              <span class="text-xs font-semibold text-slate-500">/ 11.800,00 tấn</span>
+              <span id="kpi-sl-luyke" class="text-2xl font-extrabold text-slate-900 tabular-nums">9.648,33</span>
+              <span class="text-xs font-semibold text-slate-500">/ <span id="kpi-sl-kh">11.800,00</span> tấn</span>
             </div>
           </div>
           <div class="mt-3">
             <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden mb-2.5">
-              <div class="bg-vrg-600 h-full rounded-full" style="width: 81.77%"></div>
+              <div id="kpi-sl-bar" class="bg-vrg-600 h-full rounded-full transition-all duration-500" style="width: 81.77%"></div>
             </div>
             <div class="flex items-center justify-between text-xs">
               <span class="font-bold text-vrg-700 bg-vrg-50 px-2.5 py-0.5 rounded-full border border-vrg-200/60">
-                81,77% KH năm
+                <span id="kpi-sl-pct">81,77%</span> KH năm
               </span>
-              <span class="text-slate-600 font-semibold">Còn 2.151,67 tấn</span>
+              <span class="text-slate-600 font-semibold">Còn <span id="kpi-sl-conlai">2.151,67</span> tấn</span>
             </div>
           </div>
         </div>
@@ -222,24 +205,24 @@
         <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-soft hover:border-sci-600/50 transition-all flex flex-col justify-between">
           <div>
             <div class="flex items-start justify-between gap-2 mb-2.5">
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Năng suất vườn cây (T1–T11)</span>
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Năng suất vườn cây</span>
               <div class="w-9 h-9 rounded-xl bg-sci-50 text-sci-600 border border-sci-100 flex items-center justify-center shrink-0">
                 <i data-lucide="trees" class="w-4 h-4"></i>
               </div>
             </div>
             <div class="flex items-baseline gap-1.5">
-              <span class="text-2xl font-extrabold text-slate-900 tabular-nums">1.357</span>
+              <span id="kpi-ns-kgha" class="text-2xl font-extrabold text-slate-900 tabular-nums">1.357</span>
               <span class="text-xs font-semibold text-slate-500">kg/ha</span>
             </div>
           </div>
           <div class="mt-3 pt-2.5 border-t border-slate-100 space-y-1.5">
             <div class="flex items-center justify-between text-xs text-slate-600">
               <span>Quy mô khai thác:</span>
-              <strong class="text-slate-800">415 lô · 7.664,28 ha</strong>
+              <strong id="kpi-ns-quymo" class="text-slate-800">415 lô · 7.664,28 ha</strong>
             </div>
             <div class="flex items-center justify-between text-xs">
               <span class="text-slate-500">Năng suất lát cạo:</span>
-              <span class="font-bold text-sci-600 bg-sci-50 px-2.5 py-0.5 rounded-full">38,9 g/cây/lát</span>
+              <span class="font-bold text-sci-600 bg-sci-50 px-2.5 py-0.5 rounded-full"><span id="kpi-ns-gamlat">38,9</span> g/cây/lát</span>
             </div>
           </div>
         </div>
@@ -248,24 +231,24 @@
         <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-soft hover:border-vrg-400 transition-all flex flex-col justify-between">
           <div>
             <div class="flex items-start justify-between gap-2 mb-2.5">
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Kiểm tra kỹ thuật cạo (9T)</span>
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Kiểm tra kỹ thuật cạo</span>
               <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center shrink-0">
                 <i data-lucide="shield-check" class="w-4 h-4"></i>
               </div>
             </div>
             <div class="flex items-baseline gap-1.5">
-              <span class="text-2xl font-extrabold text-slate-900 tabular-nums">0,096</span>
+              <span id="kpi-kt-vetpham" class="text-2xl font-extrabold text-slate-900 tabular-nums">0,096</span>
               <span class="text-xs font-semibold text-slate-500">vết phạm/cây</span>
             </div>
           </div>
           <div class="mt-3 pt-2.5 border-t border-slate-100 space-y-1.5">
             <div class="flex items-center justify-between text-xs text-slate-600">
               <span>Quy mô kiểm tra:</span>
-              <strong class="text-slate-800">5.852 lượt CN</strong>
+              <strong class="text-slate-800"><span id="kpi-kt-luotcn">5.852</span> lượt CN</strong>
             </div>
             <div class="flex items-center justify-between text-xs">
               <span class="text-slate-500">Tay nghề Giỏi &amp; XS:</span>
-              <span class="font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">53,9% (Khá+: 98,1%)</span>
+              <span class="font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full"><span id="kpi-kt-gioixs">53,9%</span> (Khá+: <span id="kpi-kt-kha">98,1%</span>)</span>
             </div>
           </div>
         </div>
@@ -280,7 +263,7 @@
               </div>
             </div>
             <div class="flex items-baseline gap-1.5">
-              <span class="text-2xl font-extrabold text-slate-900 tabular-nums">12,7%</span>
+              <span id="kpi-vc-chung" class="text-2xl font-extrabold text-slate-900 tabular-nums">12,7%</span>
               <span class="text-xs font-semibold text-slate-500">bình quân chung</span>
             </div>
           </div>
@@ -288,15 +271,15 @@
             <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
               <div class="bg-slate-50 rounded-xl py-1 px-1.5 border border-slate-200/70">
                 <span class="text-slate-500 block">Tổ 1</span>
-                <strong class="text-slate-800">9,8%</strong>
+                <strong id="kpi-vc-to1" class="text-slate-800">9,8%</strong>
               </div>
               <div class="bg-vrg-50 rounded-xl py-1 px-1.5 border border-vrg-200/70">
                 <span class="text-vrg-700 block">Tổ 2</span>
-                <strong class="text-vrg-800">17,3%</strong>
+                <strong id="kpi-vc-to2" class="text-vrg-800">17,3%</strong>
               </div>
               <div class="bg-slate-50 rounded-xl py-1 px-1.5 border border-slate-200/70">
                 <span class="text-slate-500 block">Tổ 3</span>
-                <strong class="text-slate-800">11,0%</strong>
+                <strong id="kpi-vc-to3" class="text-slate-800">11,0%</strong>
               </div>
             </div>
           </div>
@@ -318,7 +301,6 @@
             </p>
           </div>
 
-          <!-- Search Box -->
           <div class="relative w-full lg:w-80">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
             <input
@@ -333,7 +315,6 @@
           </div>
         </div>
 
-        <!-- Category Filter Pills -->
         <div class="flex flex-wrap items-center justify-between gap-3 pt-4">
           <div id="filter-tabs" class="flex flex-wrap items-center gap-2">
             <button data-category="all" class="filter-btn active px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-vrg-600 text-white shadow-xs">
@@ -362,9 +343,7 @@
       </div>
 
       <!-- 2x2 BALANCED CARDS GRID -->
-      <div id="sheets-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <!-- Rendered by JavaScript -->
-      </div>
+      <div id="sheets-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
 
       <!-- Empty Search State -->
       <div id="empty-state" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center">
@@ -393,7 +372,7 @@
         </div>
       </div>
 
-      <!-- Chart 1: Full-width Combo Chart for 12 Production Teams & 3 Tổ ĐHSX -->
+      <!-- Chart 1: 12 Production Teams -->
       <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-soft">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
           <div>
@@ -435,9 +414,8 @@
         </div>
       </div>
 
-      <!-- Chart 2 (Split into 2 complementary analytical panels): Tapping Technique Quality & 2027 Orchard Prep -->
+      <!-- Chart 2: Tapping Quality & 2027 Orchard Prep -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <!-- Panel 2A: Tapping Technique Quality -->
         <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-soft flex flex-col">
           <div class="mb-4">
             <span class="text-[11px] font-bold uppercase tracking-wider text-sci-600 bg-sci-50 px-2.5 py-0.5 rounded-full border border-sci-100">
@@ -446,18 +424,17 @@
             <h3 class="text-base font-bold text-slate-900 mt-1.5">
               Tỷ lệ Lỗi Kỹ thuật Trọng tâm &amp; Chất lượng Lát cạo
             </h3>
-            <p class="text-xs text-slate-500">BQ 0,096 vết phạm/cây (5.852 lượt CN · 74.435 điểm đo độ sâu)</p>
+            <p class="text-xs text-slate-500">BQ <span id="chart-vetpham">0,096</span> vết phạm/cây (<span id="chart-luotcn">5.852</span> lượt CN)</p>
           </div>
           <div class="relative flex-1 min-h-[260px] w-full">
             <canvas id="tappingQualityChart"></canvas>
           </div>
           <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
-            <span>Xếp loại Giỏi &amp; XS: <strong class="text-vrg-700">53,9%</strong> (Khá+: <strong>98,1%</strong>)</span>
+            <span>Xếp loại Giỏi &amp; XS: <strong id="chart-gioixs" class="text-vrg-700">53,9%</strong> (Khá+: <strong id="chart-kha">98,1%</strong>)</span>
             <span class="text-amber-700 font-semibold">Giám sát trọng điểm: Đội 10, 8, 11</span>
           </div>
         </div>
 
-        <!-- Panel 2B: 2027 Orchard Work Progress -->
         <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-soft flex flex-col">
           <div class="mb-4">
             <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200/80">
@@ -466,14 +443,14 @@
             <h3 class="text-base font-bold text-slate-900 mt-1.5">
               Tiến độ Công việc Vườn cây 2027 theo Hạng mục Chính
             </h3>
-            <p class="text-xs text-slate-500">415 lô · 4.773 phần cạo (Tổ 1: 9,8% · Tổ 2: 17,3% · Tổ 3: 11,0%)</p>
+            <p class="text-xs text-slate-500">415 lô · 4.773 phần cạo (Tổ 1: <span id="chart-vc-t1">9,8%</span> · Tổ 2: <span id="chart-vc-t2">17,3%</span> · Tổ 3: <span id="chart-vc-t3">11,0%</span>)</p>
           </div>
           <div class="relative flex-1 min-h-[260px] w-full">
             <canvas id="orchard2027Chart"></canvas>
           </div>
           <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
-            <span>Tiến độ chung toàn Công ty: <strong class="text-slate-900">12,7%</strong></span>
-            <span class="text-vrg-700 font-semibold">Tổ ĐHSX 2 dẫn đầu tiến độ (17,3%)</span>
+            <span>Tiến độ chung toàn Công ty: <strong id="chart-vc-chung" class="text-slate-900">12,7%</strong></span>
+            <span class="text-vrg-700 font-semibold">Cập nhật tự động từ GGS Vườn cây 2027</span>
           </div>
         </div>
       </div>
@@ -489,7 +466,7 @@
         <span><strong class="text-slate-700">Phòng Kỹ thuật Nông nghiệp</strong> — Công ty TNHH Phát triển Cao su Phước Hòa Kampong Thom (VRG)</span>
       </div>
       <div>
-        <span>Cổng thông tin điều hành kỹ thuật nội bộ · Đồng bộ dữ liệu đến 05/12/2026</span>
+        <span>Cổng thông tin điều hành kỹ thuật nội bộ · Kết nối tự động Google Sheets</span>
       </div>
     </div>
   </footer>
@@ -497,7 +474,6 @@
   <!-- MODAL: DETAILED DATA SUMMARY VIEWER -->
   <div id="summary-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-900/55 modal-backdrop" role="dialog" aria-modal="true">
     <div class="bg-white w-full max-w-4xl max-h-[90vh] rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
-      <!-- Modal Header -->
       <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-start justify-between gap-4">
         <div class="space-y-1">
           <div class="flex flex-wrap items-center gap-2">
@@ -506,26 +482,18 @@
           </div>
           <h3 id="modal-title" class="text-lg sm:text-xl font-bold text-slate-900">Tiêu đề bảng tính</h3>
         </div>
-        <button onclick="closeModal()" class="p-2 rounded-full bg-white hover:bg-slate-100 text-slate-500 hover:text-slate-800 border border-slate-200 transition-colors cursor-pointer" aria-label="Đóng cửa sổ">
+        <button onclick="closeModal()" class="p-2 rounded-full bg-white hover:bg-slate-100 text-slate-500 hover:text-slate-800 border border-slate-200 transition-colors cursor-pointer">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-
-      <!-- Modal Body -->
-      <div id="modal-body" class="p-6 overflow-y-auto space-y-6 text-sm text-slate-700">
-        <!-- Injected by JS -->
-      </div>
-
-      <!-- Modal Footer -->
+      <div id="modal-body" class="p-6 overflow-y-auto space-y-6 text-sm text-slate-700"></div>
       <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
         <button id="modal-copy-btn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white hover:bg-slate-100 text-slate-700 font-semibold text-xs sm:text-sm border border-slate-300 transition-all cursor-pointer">
           <i data-lucide="copy" class="w-4 h-4 text-slate-500"></i>
           <span>Sao chép link GGSheet</span>
         </button>
         <div class="flex items-center gap-2.5">
-          <button onclick="closeModal()" class="px-4 py-2.5 rounded-full bg-slate-200/70 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm transition-all cursor-pointer">
-            Đóng
-          </button>
+          <button onclick="closeModal()" class="px-4 py-2.5 rounded-full bg-slate-200/70 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm transition-all cursor-pointer">Đóng</button>
           <a id="modal-open-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-vrg-600 hover:bg-vrg-700 text-white font-semibold text-xs sm:text-sm shadow-xs transition-all">
             <span>Mở Google Sheet gốc</span>
             <i data-lucide="external-link" class="w-4 h-4"></i>
@@ -551,9 +519,7 @@
         <strong>Mẹo sử dụng:</strong> Nếu trình duyệt chặn cửa sổ bật lên (Pop-up blocker), hãy chọn <em>"Luôn cho phép cửa sổ bật lên"</em> trên thanh địa chỉ để mở trọn bộ 4 file.
       </div>
       <div class="flex items-center justify-end gap-2.5 pt-2">
-        <button onclick="closeOpenAllModal()" class="px-4 py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">
-          Hủy bỏ
-        </button>
+        <button onclick="closeOpenAllModal()" class="px-4 py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">Hủy bỏ</button>
         <button onclick="executeOpenAllSheets()" class="px-5 py-2 rounded-full bg-vrg-600 hover:bg-vrg-700 text-white text-xs font-semibold shadow-xs cursor-pointer inline-flex items-center gap-1.5">
           <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
           <span>Mở toàn bộ 4 bảng tính</span>
@@ -568,16 +534,23 @@
       <div class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
         <i data-lucide="check" class="w-4 h-4"></i>
       </div>
-      <span id="toast-message">Đã sao chép đường dẫn vào bộ nhớ tạm!</span>
+      <span id="toast-message">Thông báo</span>
     </div>
   </div>
 
-  <!-- JAVASCRIPT LOGIC -->
   <script>
     // =========================================================================
-    // 1. EXACT 4 TECHNICAL GOOGLE SHEETS DATASET (NO UNION LINK)
+    // CẤU HÌNH ĐƯỜNG DẪN API GOOGLE APPS SCRIPT (DÁN LINK /exec CỦA ANH VÀO ĐÂY)
     // =========================================================================
-    const SHEETS_DATA = [
+    const APPS_SCRIPT_API_URL = "https://script.google.com/macros/s/AKfycbzBwuCZUuw3L9tCriXiRfDAZ8kpWqXH8zXDAQkvhJvY8q0GhFERdDdGz5eIn0kFMVbAUA/exec";
+
+    // Biến lưu trữ 3 biểu đồ để cập nhật động khi có dữ liệu mới từ GGSheet
+    let chartTeamsInstance = null;
+    let chartTappingInstance = null;
+    let chartOrchardInstance = null;
+
+    // Dữ liệu nền tảng (hiển thị ngay lập tức trong khi chờ API tải về)
+    let SHEETS_DATA = [
       {
         id: 'tech-sheet-1',
         code: 'KT-SX/Q4-2026',
@@ -586,25 +559,25 @@
         category: 'Sản lượng & Thi đua',
         updatedAt: '05/12/2026',
         url: 'https://docs.google.com/spreadsheets/d/1CT87EqKFfhnUux2uquuRtcIeXs6ZngkExkCQyNLYobE/edit?usp=sharing',
-        summary: 'Theo dõi tiến độ khai thác mủ nước rút 3 tháng cuối năm 2026 (cập nhật đến 05/12/2026): Lũy kế toàn Công ty đạt 9.648,33 / 11.800,00 tấn (81,77% KH giao lại), khối lượng còn lại 2.151,67 tấn (bình quân cần 86,07 tấn/ngày; thực tế 46,35 tấn/ngày). Theo dõi chi tiết 3 Tổ ĐHSX, 12 Đội sản xuất và cảnh báo các đội hụt nhịp ≥5 ngày.',
+        summary: 'Theo dõi tiến độ khai thác mủ nước rút 3 tháng cuối năm 2026: Lũy kế toàn Công ty đạt 9.648,33 / 11.800,00 tấn (81,77% KH giao lại), khối lượng còn lại 2.151,67 tấn (bình quân cần 86,07 tấn/ngày; thực tế 46,35 tấn/ngày). Theo dõi chi tiết 3 Tổ ĐHSX, 12 Đội sản xuất và cảnh báo các đội hụt nhịp ≥5 ngày.',
         highlights: [
-          { label: 'Lũy kế đến 05/12', value: '9.648,33 tấn (81,77%)' },
+          { label: 'Lũy kế hiện tại', value: '9.648,33 tấn (81,77%)' },
           { label: 'Khối lượng còn lại', value: '2.151,67 tấn (86,07 T/ngày)' },
           { label: 'Đơn vị giám sát', value: '3 Tổ ĐHSX · 12 Đội SX' }
         ],
         modalDetails: {
-          overview: 'Bảng tính theo dõi sản lượng quy khô hàng ngày và tiến độ thi đua nước rút Q4/2026 của Phòng Kỹ thuật Nông nghiệp, làm cơ sở điều tiết nhịp độ cạo mủ và tính thưởng khuyến khích công nhân khai thác giai đoạn T10–T12/2026.',
+          overview: 'Bảng tính theo dõi sản lượng quy khô hàng ngày và tiến độ thi đua nước rút Q4/2026 của Phòng Kỹ thuật Nông nghiệp, làm cơ sở điều tiết nhịp độ cạo mủ và tính thưởng khuyến khích công nhân khai thác.',
           kpis: [
             { title: 'Kế hoạch năm giao lại', value: '11.800,00 tấn', sub: 'Lũy kế đạt 9.648,33 tấn' },
             { title: 'Tỷ lệ hoàn thành KH', value: '81,77%', sub: 'Còn phải thực hiện 2.151,67 tấn' },
             { title: 'Yêu cầu bình quân ngày', value: '86,07 tấn/ngày', sub: 'Thực tế đạt 46,35 tấn/ngày' },
-            { title: 'Cảnh báo hụt ≥5 ngày', value: '5 Đội sản xuất', sub: 'Đội 1, Đội 2, Đội 3, Đội 4, Đội 9' }
+            { title: 'Cảnh báo hụt ≥5 ngày', value: '5 Đội sản xuất', sub: 'Theo dõi sát nhịp độ cạo hàng ngày' }
           ],
-          tableHeaders: ['Đơn vị điều hành', 'KH Giao lại (Tấn)', 'Lũy kế 05/12 (Tấn)', 'Tỷ lệ HT (%)', 'Nhận xét kỹ thuật'],
+          tableHeaders: ['Đơn vị điều hành', 'KH Giao lại (Tấn)', 'Lũy kế TH (Tấn)', 'Tỷ lệ HT (%)', 'Ghi chú điều hành'],
           tableRows: [
-            ['Tổ ĐHSX 1 (Đội 1 – Đội 4)', '4.120,00', '3.448,44', '83,70%', 'Năng suất cao, cần bù nhịp hụt 5 ngày'],
-            ['Tổ ĐHSX 2 (Đội 5 – Đội 8)', '3.950,00', '3.219,25', '81,50%', 'Duy trì nhịp độ khai thác ổn định'],
-            ['Tổ ĐHSX 3 (Đội 9 – Đội 12)', '3.730,00', '2.980,64', '79,91%', 'Tập trung hỗ trợ kỹ thuật Đội 9'],
+            ['Tổ 1 (Đội 1 – Đội 4)', '4.572,00', '3.708,21', '81,11%', 'Năng suất cao, tập trung bù nhịp hụt'],
+            ['Tổ 2 (Đội 5 – Đội 8)', '3.579,00', '2.911,73', '81,36%', 'Duy trì nhịp độ khai thác ổn định'],
+            ['Tổ 3 (Đội 9 – Đội 12)', '3.649,00', '3.028,39', '82,99%', 'Tập trung hỗ trợ kỹ thuật Đội 9'],
             ['Toàn Công ty PHK', '11.800,00', '9.648,33', '81,77%', 'Cao điểm chiến dịch nước rút Q4']
           ]
         }
@@ -615,16 +588,16 @@
         title: 'Dashboard Năng suất Vườn cây Kinh doanh 2026',
         fileName: 'GGS_Dashboard_Nang suat vuon cay_PHK_2026_Final',
         category: 'Năng suất & Kỹ thuật cạo',
-        updatedAt: '01/12/2026 (Hết T11)',
+        updatedAt: '01/12/2026',
         url: 'https://docs.google.com/spreadsheets/d/1YHpvaA7qZQRSkKgoBe5RgQ8zLhdkFcqUzdAdFvBkr8k/edit?usp=drivesdk&ouid=118378096491879266035',
-        summary: 'Hệ thống phân tích năng suất 415 lô vườn cây kinh doanh (7.664,28 ha; 3.197.810 cây cạo) lũy kế T1–T11/2026: Sản lượng 10.396,79 tấn, NS bình quân 1.357 kg/ha (3,25 kg/cây; 38,9 g/cây/lát). Đội 3 dẫn đầu toàn Công ty (1.844 kg/ha; 1.062,19 tấn), tiếp theo là Đội 1 (1.736 kg/ha) và Đội 2 (1.716 kg/ha). Tổ ĐHSX 1 đạt 1.643 kg/ha (37,5% sản lượng); giống RRIV 4 đạt NS cao nhất (1.880 kg/ha).',
+        summary: 'Hệ thống phân tích năng suất 415 lô vườn cây kinh doanh (7.664,28 ha; 3.197.810 cây cạo): Sản lượng kỳ 10.396,79 tấn, NS bình quân 1.357 kg/ha (3,25 kg/cây; 38,9 g/cây/lát). Đội 3 dẫn đầu toàn Công ty (1.844 kg/ha; 1.062,19 tấn), tiếp theo là Đội 1 (1.736 kg/ha) và Đội 2 (1.716 kg/ha). Tổ ĐHSX 1 đạt 1.643 kg/ha (37,5% sản lượng); giống RRIV 4 đạt NS cao nhất (1.880 kg/ha).',
         highlights: [
           { label: 'Quy mô vườn cây', value: '415 lô · 7.664,28 ha' },
-          { label: 'Năng suất T1–T11', value: '1.357 kg/ha (38,9 g/cây/lát)' },
+          { label: 'Năng suất hiện tại', value: '1.357 kg/ha (38,9 g/cây/lát)' },
           { label: 'Đơn vị dẫn đầu', value: 'Đội 3 (1.844 kg/ha) · Tổ 1' }
         ],
         modalDetails: {
-          overview: 'Cơ sở dữ liệu phân tích năng suất khai thác từng lô cao su kinh doanh từ tháng 01 đến hết tháng 11/2026 (tổng sản lượng 10.396,79 tấn trên 415 lô / 7.664,28 ha), giúp Phòng Kỹ thuật Nông nghiệp đánh giá hiệu quả sinh trưởng theo 3 Tổ ĐHSX, 12 Đội sản xuất, 16 dòng vô tính và chế độ cạo D3, D4.',
+          overview: 'Cơ sở dữ liệu phân tích năng suất khai thác từng lô cao su kinh doanh năm 2026 (415 lô / 7.664,28 ha), giúp Phòng Kỹ thuật Nông nghiệp đánh giá hiệu quả sinh trưởng theo 3 Tổ ĐHSX, 12 Đội sản xuất, 16 dòng vô tính và chế độ cạo.',
           kpis: [
             { title: 'Diện tích kinh doanh', value: '7.664,28 ha', sub: '415 lô · 3.197.810 cây cạo' },
             { title: 'Năng suất bình quân', value: '1.357 kg/ha', sub: '3,25 kg/cây · 38,9 g/cây/lát' },
@@ -679,14 +652,14 @@
         category: 'Năng suất & Kỹ thuật cạo',
         updatedAt: '05/12/2026',
         url: 'https://docs.google.com/spreadsheets/d/1-ShEPvGvo11T9tGLH5NI8XyyFEHjMQiiwuwonpwR8JM/edit?usp=sharing',
-        summary: 'Tổng hợp kết quả kiểm tra kỹ thuật cạo mủ 9 tháng năm 2026 trên 5.852 lượt công nhân (29.260 cây, 74.435 điểm đo độ sâu): Bình quân 0,096 vết phạm/cây (giảm 0,033 so với cùng kỳ 2025). Tay nghề Giỏi & Xuất sắc đạt 53,9%, Khá trở lên đạt 98,1%. Theo dõi 4 lỗi chính (Cạn vết 6,56%, Sát vết 5,65%, Góc không vuông 4,85%, Lệch miệng 1,98%).',
+        summary: 'Tổng hợp kết quả kiểm tra kỹ thuật cạo mủ năm 2026 trên 5.852 lượt công nhân (29.260 cây, 74.435 điểm đo độ sâu): Bình quân 0,096 vết phạm/cây (giảm 0,033 so với cùng kỳ 2025). Tay nghề Giỏi & Xuất sắc đạt 53,9%, Khá trở lên đạt 98,1%. Theo dõi 4 lỗi chính (Cạn vết 6,56%, Sát vết 5,65%, Góc không vuông 4,85%, Lệch miệng 1,98%).',
         highlights: [
           { label: 'Bình quân vết phạm', value: '0,096 vết/cây (-0,033)' },
           { label: 'Phân loại tay nghề', value: 'Giỏi & XS: 53,9% · Khá+: 98,1%' },
           { label: 'Đội cần chấn chỉnh', value: 'Đội 10, Đội 8, Đội 11' }
         ],
         modalDetails: {
-          overview: 'Báo cáo tổng hợp số liệu kiểm tra kỹ thuật cạo mủ của mạng lưới cán bộ kỹ thuật Công ty và Nông trường/Tổ ĐHSX năm 2026 qua 5.852 lượt kiểm tra công nhân (29.260 cây, 74.435 điểm đo độ sâu dăm cạo), đánh giá chất lượng bảo vệ vỏ tái sinh.',
+          overview: 'Báo cáo tổng hợp số liệu kiểm tra kỹ thuật cạo mủ của mạng lưới cán bộ kỹ thuật Công ty và Nông trường/Tổ ĐHSX năm 2026, đánh giá chất lượng bảo vệ vỏ tái sinh.',
           kpis: [
             { title: 'Lượt công nhân kiểm tra', value: '5.852 lượt', sub: '29.260 cây · 74.435 điểm đo sâu' },
             { title: 'Bình quân vết phạm/cây', value: '0,096 vết', sub: 'Cải thiện 0,033 vết so với 2025' },
@@ -705,7 +678,173 @@
     ];
 
     // =========================================================================
-    // 2. STATE & LOCALSTORAGE PINNING
+    // HÀM ĐỒNG BỘ DỮ LIỆU TRỰC TIẾP TỪ GOOGLE APPS SCRIPT
+    // =========================================================================
+    async function fetchLiveGoogleSheetsData(isManual = false) {
+      const statusTextEl = document.getElementById('sync-status-text');
+      const syncIconEl = document.getElementById('sync-icon');
+
+      if (!APPS_SCRIPT_API_URL || APPS_SCRIPT_API_URL.includes("DÁN_LINK_EXEC")) {
+        if (isManual) showToast('Vui lòng dán URL Apps Script (/exec) vào mã nguồn trước!');
+        return;
+      }
+
+      try {
+        if (syncIconEl) syncIconEl.classList.add('animate-spin');
+        if (statusTextEl) statusTextEl.innerHTML = 'Đang đồng bộ số liệu từ 4 Google Sheets...';
+
+        const response = await fetch(APPS_SCRIPT_API_URL);
+        const liveData = await response.json();
+
+        if (liveData && liveData.status === 'ok') {
+          applyLiveDataToDashboard(liveData);
+          if (statusTextEl) {
+            statusTextEl.innerHTML = `Đồng bộ trực tiếp GGSheet: <strong class="text-white">${liveData.updatedAt}</strong>`;
+          }
+          if (isManual) showToast('Đã cập nhật số liệu mới nhất từ 4 bảng tính!');
+        }
+      } catch (error) {
+        console.error('Lỗi đồng bộ Apps Script:', error);
+        if (statusTextEl) {
+          statusTextEl.innerHTML = 'Chế độ dữ liệu nền (Kiểm tra kết nối API)';
+        }
+        if (isManual) showToast('Không thể kết nối API, đang dùng dữ liệu lưu gần nhất');
+      } finally {
+        if (syncIconEl) syncIconEl.classList.remove('animate-spin');
+      }
+    }
+
+    function applyLiveDataToDashboard(data) {
+      // 1. Cập nhật KPI & Thẻ 1: Sản lượng Q4
+      if (data.sanLuong && !data.sanLuong.error) {
+        const sl = data.sanLuong;
+        document.getElementById('kpi-sl-luyke').textContent = sl.luyKe;
+        document.getElementById('kpi-sl-kh').textContent = sl.khNam;
+        document.getElementById('kpi-sl-pct').textContent = sl.tyLeHT;
+        document.getElementById('kpi-sl-conlai').textContent = sl.conLai;
+
+        const pctNum = parseFloat(sl.tyLeHT.replace(',', '.')) || 81.77;
+        document.getElementById('kpi-sl-bar').style.width = Math.min(pctNum, 100) + '%';
+
+        SHEETS_DATA[0].updatedAt = data.updatedAt;
+        SHEETS_DATA[0].highlights[0].value = `${sl.luyKe} tấn (${sl.tyLeHT})`;
+        SHEETS_DATA[0].highlights[1].value = `${sl.conLai} tấn (${sl.canNgay} T/ngày)`;
+        SHEETS_DATA[0].modalDetails.kpis[0].value = `${sl.khNam} tấn`;
+        SHEETS_DATA[0].modalDetails.kpis[0].sub = `Lũy kế đạt ${sl.luyKe} tấn`;
+        SHEETS_DATA[0].modalDetails.kpis[1].value = sl.tyLeHT;
+        SHEETS_DATA[0].modalDetails.kpis[1].sub = `Còn phải thực hiện ${sl.conLai} tấn`;
+        SHEETS_DATA[0].modalDetails.kpis[2].value = `${sl.canNgay} tấn/ngày`;
+        SHEETS_DATA[0].modalDetails.kpis[2].sub = `Thực tế đạt ${sl.bqNgay} tấn/ngày`;
+
+        if (sl.toList && sl.toList.length === 3) {
+          SHEETS_DATA[0].modalDetails.tableRows = [
+            [`${sl.toList[0].ten} (Đội 1 – Đội 4)`, sl.toList[0].kh, sl.toList[0].luyKe, sl.toList[0].pct, sl.toList[0].nhacNho || 'Theo dõi tiến độ Q4'],
+            [`${sl.toList[1].ten} (Đội 5 – Đội 8)`, sl.toList[1].kh, sl.toList[1].luyKe, sl.toList[1].pct, sl.toList[1].nhacNho || 'Duy trì nhịp độ cạo'],
+            [`${sl.toList[2].ten} (Đội 9 – Đội 12)`, sl.toList[2].kh, sl.toList[2].luyKe, sl.toList[2].pct, sl.toList[2].nhacNho || 'Theo dõi sát kỹ thuật'],
+            ['Toàn Công ty PHK', sl.khNam, sl.luyKe, sl.tyLeHT, 'Cập nhật tự động từ GGSheet']
+          ];
+        }
+
+        // Cập nhật cột % HT KH của 12 đội trên Biểu đồ 1
+        if (chartTeamsInstance && sl.teamsPct && sl.teamsPct.length === 12) {
+          chartTeamsInstance.data.datasets[1].data = sl.teamsPct.map(t => t.pct);
+          chartTeamsInstance.update();
+        }
+      }
+
+      // 2. Cập nhật KPI & Thẻ 2: Năng suất vườn cây
+      if (data.nangSuat && !data.nangSuat.error) {
+        const ns = data.nangSuat;
+        document.getElementById('kpi-ns-kgha').textContent = ns.nangSuat;
+        document.getElementById('kpi-ns-quymo').textContent = `${ns.soLo} lô · ${ns.dienTich} ha`;
+        document.getElementById('kpi-ns-gamlat').textContent = ns.gamLat;
+        document.getElementById('header-scale-badge').textContent = `${ns.soLo} Lô · ${ns.dienTich} ha`;
+
+        SHEETS_DATA[1].updatedAt = data.updatedAt;
+        SHEETS_DATA[1].highlights[0].value = `${ns.soLo} lô · ${ns.dienTich} ha`;
+        SHEETS_DATA[1].highlights[1].value = `${ns.nangSuat} kg/ha (${ns.gamLat} g/cây/lát)`;
+        SHEETS_DATA[1].modalDetails.kpis[0].value = `${ns.dienTich} ha`;
+        SHEETS_DATA[1].modalDetails.kpis[0].sub = `${ns.soLo} lô · ${ns.cayCao} cây cạo`;
+        SHEETS_DATA[1].modalDetails.kpis[1].value = `${ns.nangSuat} kg/ha`;
+        SHEETS_DATA[1].modalDetails.kpis[1].sub = `${ns.nsCay} kg/cây · ${ns.gamLat} g/cây/lát`;
+
+        // Cập nhật đường Năng suất của 12 đội trên Biểu đồ 1
+        if (chartTeamsInstance && ns.teamsNS && ns.teamsNS.length === 12) {
+          chartTeamsInstance.data.datasets[0].data = ns.teamsNS.map(t => t.ns);
+          chartTeamsInstance.update();
+        }
+      }
+
+      // 3. Cập nhật KPI & Thẻ 4: Kiểm tra kỹ thuật cạo
+      if (data.kyThuatCao && !data.kyThuatCao.error) {
+        const kt = data.kyThuatCao;
+        document.getElementById('kpi-kt-vetpham').textContent = kt.vetPham;
+        document.getElementById('kpi-kt-luotcn').textContent = kt.luotCN;
+        document.getElementById('kpi-kt-gioixs').textContent = kt.gioiXS;
+        document.getElementById('kpi-kt-kha').textContent = kt.khaTroLen;
+
+        document.getElementById('chart-vetpham').textContent = kt.vetPham;
+        document.getElementById('chart-luotcn').textContent = kt.luotCN;
+        document.getElementById('chart-gioixs').textContent = kt.gioiXS;
+        document.getElementById('chart-kha').textContent = kt.khaTroLen;
+
+        SHEETS_DATA[3].updatedAt = data.updatedAt;
+        SHEETS_DATA[3].highlights[0].value = `${kt.vetPham} vết/cây`;
+        SHEETS_DATA[3].highlights[1].value = `Giỏi & XS: ${kt.gioiXS} · Khá+: ${kt.khaTroLen}`;
+        SHEETS_DATA[3].modalDetails.kpis[0].value = `${kt.luotCN} lượt`;
+        SHEETS_DATA[3].modalDetails.kpis[1].value = `${kt.vetPham} vết`;
+        SHEETS_DATA[3].modalDetails.kpis[2].value = kt.gioiXS;
+        SHEETS_DATA[3].modalDetails.kpis[2].sub = `Tỷ lệ Khá trở lên đạt ${kt.khaTroLen}`;
+        SHEETS_DATA[3].modalDetails.tableRows[0][1] = kt.canVet;
+        SHEETS_DATA[3].modalDetails.tableRows[1][1] = kt.satVet;
+        SHEETS_DATA[3].modalDetails.tableRows[2][1] = kt.gocKV;
+        SHEETS_DATA[3].modalDetails.tableRows[3][1] = kt.lechMieng;
+
+        if (chartTappingInstance && kt.faultsNum) {
+          chartTappingInstance.data.datasets[0].data = kt.faultsNum;
+          chartTappingInstance.update();
+        }
+      }
+
+      // 4. Cập nhật KPI & Thẻ 3: Tiến độ vườn cây 2027
+      if (data.vuonCay2027 && !data.vuonCay2027.error) {
+        const vc = data.vuonCay2027;
+        document.getElementById('kpi-vc-chung').textContent = vc.chung;
+        document.getElementById('kpi-vc-to1').textContent = vc.to1;
+        document.getElementById('kpi-vc-to2').textContent = vc.to2;
+        document.getElementById('kpi-vc-to3').textContent = vc.to3;
+
+        document.getElementById('chart-vc-chung').textContent = vc.chung;
+        document.getElementById('chart-vc-t1').textContent = vc.to1;
+        document.getElementById('chart-vc-t2').textContent = vc.to2;
+        document.getElementById('chart-vc-t3').textContent = vc.to3;
+
+        SHEETS_DATA[2].updatedAt = data.updatedAt;
+        SHEETS_DATA[2].highlights[0].value = `${vc.chung} (T1: ${vc.to1} · T2: ${vc.to2} · T3: ${vc.to3})`;
+        SHEETS_DATA[2].highlights[1].value = `${vc.coLuong3} & ${vc.coBoBao}`;
+        SHEETS_DATA[2].highlights[2].value = `Thiết kế: ${vc.thietKe} · Trang bị: ${vc.trangBi}`;
+        SHEETS_DATA[2].modalDetails.kpis[0].value = vc.chung;
+        SHEETS_DATA[2].modalDetails.kpis[0].sub = `Tổ 1: ${vc.to1} · Tổ 2: ${vc.to2} · Tổ 3: ${vc.to3}`;
+        SHEETS_DATA[2].modalDetails.kpis[1].value = vc.coLuong3;
+        SHEETS_DATA[2].modalDetails.kpis[2].value = vc.thietKe;
+        SHEETS_DATA[2].modalDetails.kpis[3].value = `${vc.coBoBao} / ${vc.trangBi}`;
+        SHEETS_DATA[2].modalDetails.tableRows[0][2] = vc.coLuong3;
+        SHEETS_DATA[2].modalDetails.tableRows[1][2] = vc.thietKe;
+        SHEETS_DATA[2].modalDetails.tableRows[2][2] = vc.coBoBao;
+        SHEETS_DATA[2].modalDetails.tableRows[3][2] = vc.trangBi;
+
+        if (chartOrchardInstance && vc.progressNum) {
+          chartOrchardInstance.data.datasets[0].data = vc.progressNum;
+          chartOrchardInstance.update();
+        }
+      }
+
+      // Render lại 4 thẻ với số liệu mới
+      renderCards();
+    }
+
+    // =========================================================================
+    // STATE, PINNING, RENDER CARDS, FILTERS, MODALS, CLOCK & CHARTS
     // =========================================================================
     let currentCategory = 'all';
     let searchQuery = '';
@@ -715,12 +854,10 @@
       localStorage.setItem('phk_tech_dept_pinned', JSON.stringify(pinnedIds));
       updatePinnedCount();
     }
-
     function updatePinnedCount() {
       const el = document.getElementById('pinned-count');
       if (el) el.textContent = pinnedIds.length;
     }
-
     function togglePin(id) {
       if (pinnedIds.includes(id)) {
         pinnedIds = pinnedIds.filter(item => item !== id);
@@ -733,19 +870,12 @@
       renderCards();
     }
 
-    // =========================================================================
-    // 3. RENDER 2x2 GRID OF 4 GOOGLE SHEETS CARDS
-    // =========================================================================
     function getCategoryStyle(category) {
       switch (category) {
-        case 'Sản lượng & Thi đua':
-          return 'bg-emerald-50 text-vrg-700 border-emerald-200';
-        case 'Năng suất & Kỹ thuật cạo':
-          return 'bg-sci-50 text-sci-600 border-sci-100';
-        case 'Kế hoạch Vườn cây 2027':
-          return 'bg-amber-50 text-amber-800 border-amber-200';
-        default:
-          return 'bg-slate-100 text-slate-700 border-slate-200';
+        case 'Sản lượng & Thi đua': return 'bg-emerald-50 text-vrg-700 border-emerald-200';
+        case 'Năng suất & Kỹ thuật cạo': return 'bg-sci-50 text-sci-600 border-sci-100';
+        case 'Kế hoạch Vườn cây 2027': return 'bg-amber-50 text-amber-800 border-amber-200';
+        default: return 'bg-slate-100 text-slate-700 border-slate-200';
       }
     }
 
@@ -755,11 +885,9 @@
 
       let filtered = SHEETS_DATA.filter(sheet => {
         const matchesCat =
-          currentCategory === 'all'
-            ? true
-            : currentCategory === 'pinned'
-            ? pinnedIds.includes(sheet.id)
-            : sheet.category === currentCategory;
+          currentCategory === 'all' ? true :
+          currentCategory === 'pinned' ? pinnedIds.includes(sheet.id) :
+          sheet.category === currentCategory;
 
         const q = searchQuery.trim().toLowerCase();
         const matchesSearch =
@@ -773,11 +901,7 @@
         return matchesCat && matchesSearch;
       });
 
-      filtered.sort((a, b) => {
-        const aP = pinnedIds.includes(a.id) ? 1 : 0;
-        const bP = pinnedIds.includes(b.id) ? 1 : 0;
-        return bP - aP;
-      });
+      filtered.sort((a, b) => (pinnedIds.includes(b.id) ? 1 : 0) - (pinnedIds.includes(a.id) ? 1 : 0));
 
       if (filtered.length === 0) {
         grid.innerHTML = '';
@@ -786,126 +910,93 @@
       }
 
       emptyState.classList.add('hidden');
-      grid.innerHTML = filtered
-        .map(sheet => {
-          const isPinned = pinnedIds.includes(sheet.id);
-          const badgeStyle = getCategoryStyle(sheet.category);
+      grid.innerHTML = filtered.map(sheet => {
+        const isPinned = pinnedIds.includes(sheet.id);
+        const badgeStyle = getCategoryStyle(sheet.category);
 
-          return `
-            <article class="bg-white rounded-2xl border ${
-              isPinned ? 'border-vrg-500 ring-1 ring-vrg-500/20' : 'border-slate-200/90'
-            } p-5 sm:p-6 shadow-soft hover:shadow-card-hover hover:border-vrg-400 transition-all flex flex-col justify-between">
-              <div>
-                <!-- Card Top Bar -->
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full border ${badgeStyle}">
-                      <i data-lucide="folder-kanban" class="w-3.5 h-3.5"></i>
-                      ${sheet.category}
-                    </span>
-                    <span class="text-[11px] font-mono font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">
-                      ${sheet.code}
-                    </span>
-                  </div>
-
-                  <div class="flex items-center gap-2">
-                    <span class="text-[11px] text-slate-400 font-medium hidden sm:inline">
-                      Cập nhật: ${sheet.updatedAt}
-                    </span>
-                    <button
-                      onclick="togglePin('${sheet.id}')"
-                      title="${isPinned ? 'Bỏ ghim ưu tiên' : 'Ghim bảng tính ưu tiên'}"
-                      class="p-2 rounded-full border transition-all cursor-pointer ${
-                        isPinned
-                          ? 'bg-amber-50 text-amber-600 border-amber-200 hover:bg-amber-100'
-                          : 'bg-slate-50 text-slate-400 border-slate-200 hover:text-slate-700 hover:bg-slate-100'
-                      }"
-                    >
-                      <i data-lucide="pin" class="w-3.5 h-3.5 ${isPinned ? 'fill-amber-500' : ''}"></i>
-                    </button>
-                  </div>
-                </div>
-
-                <!-- Icon + Title + Original File Name -->
-                <div class="flex items-start gap-3.5 mb-3">
-                  <div class="w-11 h-11 rounded-2xl bg-vrg-50 text-vrg-600 border border-vrg-200/80 flex items-center justify-center shrink-0 mt-0.5">
-                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
-                      <rect x="4" y="2" width="16" height="20" rx="3" fill="#157347"/>
-                      <path d="M8 9H16M8 13H16M8 17H13M11 9V17" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
-                    </svg>
-                  </div>
-                  <div class="min-w-0 flex-1">
-                    <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">
-                      ${sheet.title}
-                    </h3>
-                    <p class="text-xs font-mono text-slate-500 truncate mt-0.5" title="${sheet.fileName}">
-                      ${sheet.fileName}
-                    </p>
-                  </div>
-                </div>
-
-                <!-- Description -->
-                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
-                  ${sheet.summary}
-                </p>
-
-                <!-- 3 Key Data Highlights -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-5">
-                  ${sheet.highlights
-                    .map(
-                      h => `
-                    <div class="bg-slate-50/90 border border-slate-200/70 rounded-xl px-3 py-2">
-                      <div class="text-[11px] text-slate-500 truncate">${h.label}</div>
-                      <div class="text-xs font-bold text-slate-800 mt-0.5 truncate">${h.value}</div>
-                    </div>
-                  `
-                    )
-                    .join('')}
-                </div>
-              </div>
-
-              <!-- Rounded Action Buttons -->
-              <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
-                <a
-                  href="${sheet.url}"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-vrg-600 hover:bg-vrg-700 active:scale-[0.99] text-white font-semibold text-xs sm:text-sm shadow-xs transition-all"
-                >
-                  <span>Mở Google Sheet</span>
-                  <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
-                </a>
-
+        return `
+          <article class="bg-white rounded-2xl border ${
+            isPinned ? 'border-vrg-500 ring-1 ring-vrg-500/20' : 'border-slate-200/90'
+          } p-5 sm:p-6 shadow-soft hover:shadow-card-hover hover:border-vrg-400 transition-all flex flex-col justify-between">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
                 <div class="flex flex-wrap items-center gap-2">
-                  <button
-                    onclick="openSummaryModal('${sheet.id}')"
-                    class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white hover:bg-sci-50 text-slate-700 hover:text-sci-600 font-semibold text-xs border border-slate-200 hover:border-sci-600/30 transition-all cursor-pointer"
-                  >
-                    <i data-lucide="table-2" class="w-3.5 h-3.5 text-sci-600"></i>
-                    <span>Xem chi tiết số liệu</span>
-                  </button>
+                  <span class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full border ${badgeStyle}">
+                    <i data-lucide="folder-kanban" class="w-3.5 h-3.5"></i>
+                    ${sheet.category}
+                  </span>
+                  <span class="text-[11px] font-mono font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">
+                    ${sheet.code}
+                  </span>
+                </div>
 
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] text-slate-400 font-medium hidden sm:inline">
+                    Cập nhật: ${sheet.updatedAt}
+                  </span>
                   <button
-                    onclick="copyLink('${sheet.url}', '${sheet.title}')"
-                    class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-slate-50 hover:bg-slate-100 text-slate-600 hover:text-slate-900 font-semibold text-xs border border-slate-200 transition-all cursor-pointer"
-                    title="Sao chép đường dẫn Google Sheet"
+                    onclick="togglePin('${sheet.id}')"
+                    title="${isPinned ? 'Bỏ ghim ưu tiên' : 'Ghim bảng tính ưu tiên'}"
+                    class="p-2 rounded-full border transition-all cursor-pointer ${
+                      isPinned
+                        ? 'bg-amber-50 text-amber-600 border-amber-200 hover:bg-amber-100'
+                        : 'bg-slate-50 text-slate-400 border-slate-200 hover:text-slate-700 hover:bg-slate-100'
+                    }"
                   >
-                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                    <span>Sao chép link</span>
+                    <i data-lucide="pin" class="w-3.5 h-3.5 ${isPinned ? 'fill-amber-500' : ''}"></i>
                   </button>
                 </div>
               </div>
-            </article>
-          `;
-        })
-        .join('');
+
+              <div class="flex items-start gap-3.5 mb-3">
+                <div class="w-11 h-11 rounded-2xl bg-vrg-50 text-vrg-600 border border-vrg-200/80 flex items-center justify-center shrink-0 mt-0.5">
+                  <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
+                    <rect x="4" y="2" width="16" height="20" rx="3" fill="#157347"/>
+                    <path d="M8 9H16M8 13H16M8 17H13M11 9V17" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">${sheet.title}</h3>
+                  <p class="text-xs font-mono text-slate-500 truncate mt-0.5" title="${sheet.fileName}">${sheet.fileName}</p>
+                </div>
+              </div>
+
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">${sheet.summary}</p>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-5">
+                ${sheet.highlights.map(h => `
+                  <div class="bg-slate-50/90 border border-slate-200/70 rounded-xl px-3 py-2">
+                    <div class="text-[11px] text-slate-500 truncate">${h.label}</div>
+                    <div class="text-xs font-bold text-slate-800 mt-0.5 truncate">${h.value}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
+              <a href="${sheet.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-vrg-600 hover:bg-vrg-700 active:scale-[0.99] text-white font-semibold text-xs sm:text-sm shadow-xs transition-all">
+                <span>Mở Google Sheet</span>
+                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+              </a>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="openSummaryModal('${sheet.id}')" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white hover:bg-sci-50 text-slate-700 hover:text-sci-600 font-semibold text-xs border border-slate-200 hover:border-sci-600/30 transition-all cursor-pointer">
+                  <i data-lucide="table-2" class="w-3.5 h-3.5 text-sci-600"></i>
+                  <span>Xem chi tiết số liệu</span>
+                </button>
+                <button onclick="copyLink('${sheet.url}', '${sheet.title}')" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-slate-50 hover:bg-slate-100 text-slate-600 hover:text-slate-900 font-semibold text-xs border border-slate-200 transition-all cursor-pointer">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  <span>Sao chép link</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
 
       lucide.createIcons();
     }
 
-    // =========================================================================
-    // 4. FILTER & SEARCH HANDLERS
-    // =========================================================================
     document.querySelectorAll('.filter-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.filter-btn').forEach(b => {
@@ -914,7 +1005,6 @@
         });
         btn.classList.remove('bg-slate-100', 'text-slate-600');
         btn.classList.add('bg-vrg-600', 'text-white', 'shadow-xs');
-
         currentCategory = btn.dataset.category;
         renderCards();
       });
@@ -922,14 +1012,9 @@
 
     const searchInput = document.getElementById('search-input');
     const clearSearchBtn = document.getElementById('clear-search');
-
     searchInput.addEventListener('input', e => {
       searchQuery = e.target.value;
-      if (searchQuery.trim().length > 0) {
-        clearSearchBtn.classList.remove('hidden');
-      } else {
-        clearSearchBtn.classList.add('hidden');
-      }
+      clearSearchBtn.classList.toggle('hidden', searchQuery.trim().length === 0);
       renderCards();
     });
 
@@ -944,31 +1029,24 @@
       clearSearch();
       currentCategory = 'all';
       document.querySelectorAll('.filter-btn').forEach(b => {
-        if (b.dataset.category === 'all') {
-          b.classList.remove('bg-slate-100', 'text-slate-600');
-          b.classList.add('bg-vrg-600', 'text-white', 'shadow-xs');
-        } else {
-          b.classList.remove('bg-vrg-600', 'text-white', 'shadow-xs');
-          b.classList.add('bg-slate-100', 'text-slate-600');
-        }
+        const isAll = b.dataset.category === 'all';
+        b.classList.toggle('bg-vrg-600', isAll);
+        b.classList.toggle('text-white', isAll);
+        b.classList.toggle('shadow-xs', isAll);
+        b.classList.toggle('bg-slate-100', !isAll);
+        b.classList.toggle('text-slate-600', !isAll);
       });
       renderCards();
     }
 
-    // =========================================================================
-    // 5. MODAL DETAIL VIEWER & CLIPBOARD COPY
-    // =========================================================================
     function openSummaryModal(sheetId) {
       const sheet = SHEETS_DATA.find(s => s.id === sheetId);
       if (!sheet) return;
-
       document.getElementById('modal-badge').textContent = `${sheet.code} · ${sheet.category}`;
       document.getElementById('modal-filename').textContent = sheet.fileName;
       document.getElementById('modal-title').textContent = sheet.title;
       document.getElementById('modal-open-link').href = sheet.url;
-
-      const copyBtn = document.getElementById('modal-copy-btn');
-      copyBtn.onclick = () => copyLink(sheet.url, sheet.title);
+      document.getElementById('modal-copy-btn').onclick = () => copyLink(sheet.url, sheet.title);
 
       const details = sheet.modalDetails;
       document.getElementById('modal-body').innerHTML = `
@@ -979,21 +1057,15 @@
           </div>
           <p class="text-xs sm:text-sm">${details.overview}</p>
         </div>
-
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          ${details.kpis
-            .map(
-              k => `
+          ${details.kpis.map(k => `
             <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-3.5">
               <div class="text-xs text-slate-500 font-medium">${k.title}</div>
               <div class="text-base sm:text-lg font-extrabold text-slate-900 mt-1">${k.value}</div>
               <div class="text-[11px] text-vrg-700 font-medium mt-0.5">${k.sub}</div>
             </div>
-          `
-            )
-            .join('')}
+          `).join('')}
         </div>
-
         <div>
           <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Bảng đối chiếu số liệu chi tiết</h4>
           <div class="overflow-x-auto border border-slate-200 rounded-2xl">
@@ -1004,21 +1076,14 @@
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100">
-                ${details.tableRows
-                  .map(
-                    row => `
+                ${details.tableRows.map(row => `
                   <tr class="hover:bg-slate-50/80">
-                    ${row
-                      .map((cell, idx) =>
-                        idx === 0
-                          ? `<td class="py-2.5 px-4 font-semibold text-slate-900">${cell}</td>`
-                          : `<td class="py-2.5 px-4 text-slate-600">${cell}</td>`
-                      )
-                      .join('')}
+                    ${row.map((cell, idx) => idx === 0
+                      ? `<td class="py-2.5 px-4 font-semibold text-slate-900">${cell}</td>`
+                      : `<td class="py-2.5 px-4 text-slate-600">${cell}</td>`
+                    ).join('')}
                   </tr>
-                `
-                  )
-                  .join('')}
+                `).join('')}
               </tbody>
             </table>
           </div>
@@ -1036,321 +1101,28 @@
       modal.classList.add('hidden');
       modal.classList.remove('flex');
     }
-
     function openAllSheetsPrompt() {
       const modal = document.getElementById('open-all-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
       lucide.createIcons();
     }
-
     function closeOpenAllModal() {
       const modal = document.getElementById('open-all-modal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
     }
-
     function executeOpenAllSheets() {
       closeOpenAllModal();
-      SHEETS_DATA.forEach(sheet => {
-        window.open(sheet.url, '_blank', 'noopener,noreferrer');
-      });
+      SHEETS_DATA.forEach(sheet => window.open(sheet.url, '_blank', 'noopener,noreferrer'));
       showToast('Đã mở toàn bộ 4 bảng tính chuyên môn Phòng Kỹ thuật');
     }
 
-    document.getElementById('summary-modal').addEventListener('click', e => {
-      if (e.target.id === 'summary-modal') closeModal();
-    });
-    document.getElementById('open-all-modal').addEventListener('click', e => {
-      if (e.target.id === 'open-all-modal') closeOpenAllModal();
-    });
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') {
-        closeModal();
-        closeOpenAllModal();
-      }
-    });
+    document.getElementById('summary-modal').addEventListener('click', e => { if (e.target.id === 'summary-modal') closeModal(); });
+    document.getElementById('open-all-modal').addEventListener('click', e => { if (e.target.id === 'open-all-modal') closeOpenAllModal(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); closeOpenAllModal(); } });
 
     function copyLink(url, title) {
       const textArea = document.createElement('textarea');
       textArea.value = url;
-      textArea.style.position = 'fixed';
-      textArea.style.left = '-9999px';
-      document.body.appendChild(textArea);
-      textArea.focus();
-      textArea.select();
-      try {
-        document.execCommand('copy');
-        showToast(`Đã sao chép link: ${title}`);
-      } catch (err) {
-        showToast('Không thể sao chép tự động, vui lòng mở trực tiếp!');
-      }
-      document.body.removeChild(textArea);
-    }
-
-    let toastTimeout;
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      const msgEl = document.getElementById('toast-message');
-      msgEl.textContent = msg;
-      toast.classList.remove('translate-y-20', 'opacity-0');
-      toast.classList.add('translate-y-0', 'opacity-100');
-
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        toast.classList.add('translate-y-20', 'opacity-0');
-        toast.classList.remove('translate-y-0', 'opacity-100');
-      }, 3000);
-    }
-
-    // =========================================================================
-    // 6. REAL-TIME CLOCK
-    // =========================================================================
-    function updateClock() {
-      const now = new Date();
-      const timeStr = now.toLocaleTimeString('vi-VN', {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit'
-      });
-      const dateStr = now.toLocaleDateString('vi-VN', {
-        weekday: 'long',
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric'
-      });
-
-      const clockEl = document.getElementById('live-clock');
-      const dateEl = document.getElementById('live-date');
-      if (clockEl) clockEl.textContent = timeStr;
-      if (dateEl) dateEl.textContent = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
-    }
-
-    // =========================================================================
-    // 7. INITIALIZE SCIENTIFIC CHARTS
-    // =========================================================================
-    function initCharts() {
-      Chart.defaults.font.family = "'Be Vietnam Pro', 'Inter', sans-serif";
-      Chart.defaults.color = '#475569';
-
-      // Chart 1: 12 Production Teams (% Completion KH 2026 & Yield kg/ha)
-      const ctx1 = document.getElementById('teamsProductionChart');
-      if (ctx1) {
-        new Chart(ctx1, {
-          type: 'bar',
-          data: {
-            labels: [
-              'Đội 1 (T1)', 'Đội 2 (T1)', 'Đội 3 (T1)', 'Đội 4 (T1)',
-              'Đội 5 (T2)', 'Đội 6 (T2)', 'Đội 7 (T2)', 'Đội 8 (T2)',
-              'Đội 9 (T3)', 'Đội 10 (T3)', 'Đội 11 (T3)', 'Đội 12 (T3)'
-            ],
-            datasets: [
-              {
-                label: 'Năng suất BQ (kg/ha)',
-                data: [1736, 1716, 1844, 1307, 1215, 1195, 1185, 1170, 1290, 1275, 1260, 1245],
-                type: 'line',
-                yAxisID: 'y1',
-                borderColor: '#0F4C81',
-                backgroundColor: '#0F4C81',
-                borderWidth: 2.5,
-                pointRadius: 4.5,
-                pointHoverRadius: 6.5,
-                tension: 0.28
-              },
-              {
-                label: '% Hoàn thành KH 2026',
-                data: [83.2, 84.5, 85.1, 81.4, 82.0, 81.6, 81.4, 80.9, 78.5, 80.4, 80.8, 79.9],
-                yAxisID: 'y',
-                backgroundColor: 'rgba(21, 115, 71, 0.86)',
-                hoverBackgroundColor: '#157347',
-                borderRadius: 6,
-                barPercentage: 0.58
-              }
-            ]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            interaction: { mode: 'index', intersect: false },
-            plugins: {
-              legend: { display: false },
-              tooltip: {
-                backgroundColor: '#0F172A',
-                padding: 12,
-                cornerRadius: 10,
-                callbacks: {
-                  afterBody: items => {
-                    const idx = items[0].dataIndex;
-                    const notes = [];
-                    if (idx === 2) {
-                      notes.push('🏆 Đứng đầu toàn Công ty về năng suất (1.844 kg/ha; 1.062,19 tấn)');
-                    }
-                    if ([0, 1, 2, 3, 8].includes(idx)) {
-                      notes.push('⚠ Lưu ý Q4: Hụt nhịp sản lượng ≥5 ngày liên tiếp');
-                    }
-                    if ([7, 9, 10].includes(idx)) {
-                      notes.push('🔍 Lưu ý KT cạo: Tăng cường kiểm tra vết phạm');
-                    }
-                    return notes;
-                  }
-                }
-              }
-            },
-            scales: {
-              x: {
-                grid: { display: false },
-                ticks: { font: { size: 11, weight: '600' } }
-              },
-              y: {
-                type: 'linear',
-                position: 'left',
-                min: 65,
-                max: 100,
-                title: {
-                  display: true,
-                  text: 'Hoàn thành KH (%)',
-                  font: { size: 11, weight: '600' },
-                  color: '#157347'
-                },
-                grid: { color: '#F1F5F9' }
-              },
-              y1: {
-                type: 'linear',
-                position: 'right',
-                min: 950,
-                max: 2000,
-                title: {
-                  display: true,
-                  text: 'Năng suất (kg/ha)',
-                  font: { size: 11, weight: '600' },
-                  color: '#0F4C81'
-                },
-                grid: { drawOnChartArea: false }
-              }
-            }
-          }
-        });
-      }
-
-      // Chart 2A: Tapping Technique Quality (4 Key Faults)
-      const ctx2a = document.getElementById('tappingQualityChart');
-      if (ctx2a) {
-        new Chart(ctx2a, {
-          type: 'bar',
-          data: {
-            labels: [
-              'Cạn vết cạo',
-              'Sát vết / Chạm gỗ',
-              'Góc miệng không vuông',
-              'Lệch đường tiền/hậu'
-            ],
-            datasets: [
-              {
-                label: 'Tỷ lệ lỗi ghi nhận (%)',
-                data: [6.56, 5.65, 4.85, 1.98],
-                backgroundColor: ['#0F4C81', '#D97706', '#157347', '#64748B'],
-                borderRadius: 8,
-                barPercentage: 0.55
-              }
-            ]
-          },
-          options: {
-            indexAxis: 'y',
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: { display: false },
-              tooltip: {
-                backgroundColor: '#0F172A',
-                padding: 10,
-                cornerRadius: 10,
-                callbacks: {
-                  label: ctx => ` Tỷ lệ lỗi: ${ctx.parsed.x}% (74.435 điểm đo)`
-                }
-              }
-            },
-            scales: {
-              x: {
-                min: 0,
-                max: 8,
-                ticks: { callback: val => val + '%', font: { size: 11 } },
-                grid: { color: '#F1F5F9' }
-              },
-              y: {
-                grid: { display: false },
-                ticks: { font: { size: 11, weight: '600' } }
-              }
-            }
-          }
-        });
-      }
-
-      // Chart 2B: 2027 Orchard Preparation Work
-      const ctx2b = document.getElementById('orchard2027Chart');
-      if (ctx2b) {
-        new Chart(ctx2b, {
-          type: 'bar',
-          data: {
-            labels: [
-              'Phát cỏ luồng 3',
-              'Thiết kế phần cạo',
-              'Phát cỏ bờ bao',
-              'BQ chung 11 hạng mục',
-              'Trang bị vật tư'
-            ],
-            datasets: [
-              {
-                label: 'Tỷ lệ hoàn thành (%)',
-                data: [49.8, 41.6, 39.6, 12.7, 8.3],
-                backgroundColor: ['#157347', '#0F4C81', '#198754', '#D97706', '#64748B'],
-                borderRadius: 8,
-                barPercentage: 0.55
-              }
-            ]
-          },
-          options: {
-            indexAxis: 'y',
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: { display: false },
-              tooltip: {
-                backgroundColor: '#0F172A',
-                padding: 10,
-                cornerRadius: 10,
-                callbacks: {
-                  label: ctx => ` Tiến độ hoàn thành: ${ctx.parsed.x}%`
-                }
-              }
-            },
-            scales: {
-              x: {
-                min: 0,
-                max: 60,
-                ticks: { callback: val => val + '%', font: { size: 11 } },
-                grid: { color: '#F1F5F9' }
-              },
-              y: {
-                grid: { display: false },
-                ticks: { font: { size: 11, weight: '600' } }
-              }
-            }
-          }
-        });
-      }
-    }
-
-    // =========================================================================
-    // 8. INITIALIZE ON PAGE LOAD
-    // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
-      updateClock();
-      setInterval(updateClock, 1000);
-      updatePinnedCount();
-      renderCards();
-      initCharts();
-      lucide.createIcons();
-    });
-  </script>
-</body>
-</html>
+      textArea.style.position = 'fixed
