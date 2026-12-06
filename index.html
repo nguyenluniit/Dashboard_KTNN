@@ -540,14 +540,16 @@
 
   <script>
     // =========================================================================
-    // CẤU HÌNH ĐƯỜNG DẪN API GOOGLE APPS SCRIPT
+    // CẤU HÌNH ĐƯỜNG DẪN API GOOGLE APPS SCRIPT (DÁN LINK /exec CỦA ANH VÀO ĐÂY)
     // =========================================================================
     const APPS_SCRIPT_API_URL = "https://script.google.com/macros/s/AKfycbzBwuCZUuw3L9tCriXiRfDAZ8kpWqXH8zXDAQkvhJvY8q0GhFERdDdGz5eIn0kFMVbAUA/exec";
 
+    // Biến lưu trữ 3 biểu đồ để cập nhật động khi có dữ liệu mới từ GGSheet
     let chartTeamsInstance = null;
     let chartTappingInstance = null;
     let chartOrchardInstance = null;
 
+    // Dữ liệu nền tảng (hiển thị ngay lập tức trong khi chờ API tải về)
     let SHEETS_DATA = [
       {
         id: 'tech-sheet-1',
@@ -704,7 +706,7 @@
       } catch (error) {
         console.error('Lỗi đồng bộ Apps Script:', error);
         if (statusTextEl) {
-          statusTextEl.innerHTML = 'Dữ liệu nền: <strong class="text-white">05/12/2026</strong>';
+          statusTextEl.innerHTML = 'Chế độ dữ liệu nền (Kiểm tra kết nối API)';
         }
         if (isManual) showToast('Không thể kết nối API, đang dùng dữ liệu lưu gần nhất');
       } finally {
@@ -713,6 +715,7 @@
     }
 
     function applyLiveDataToDashboard(data) {
+      // 1. Cập nhật KPI & Thẻ 1: Sản lượng Q4
       if (data.sanLuong && !data.sanLuong.error) {
         const sl = data.sanLuong;
         document.getElementById('kpi-sl-luyke').textContent = sl.luyKe;
@@ -742,12 +745,14 @@
           ];
         }
 
+        // Cập nhật cột % HT KH của 12 đội trên Biểu đồ 1
         if (chartTeamsInstance && sl.teamsPct && sl.teamsPct.length === 12) {
           chartTeamsInstance.data.datasets[1].data = sl.teamsPct.map(t => t.pct);
           chartTeamsInstance.update();
         }
       }
 
+      // 2. Cập nhật KPI & Thẻ 2: Năng suất vườn cây
       if (data.nangSuat && !data.nangSuat.error) {
         const ns = data.nangSuat;
         document.getElementById('kpi-ns-kgha').textContent = ns.nangSuat;
@@ -763,12 +768,14 @@
         SHEETS_DATA[1].modalDetails.kpis[1].value = `${ns.nangSuat} kg/ha`;
         SHEETS_DATA[1].modalDetails.kpis[1].sub = `${ns.nsCay} kg/cây · ${ns.gamLat} g/cây/lát`;
 
+        // Cập nhật đường Năng suất của 12 đội trên Biểu đồ 1
         if (chartTeamsInstance && ns.teamsNS && ns.teamsNS.length === 12) {
           chartTeamsInstance.data.datasets[0].data = ns.teamsNS.map(t => t.ns);
           chartTeamsInstance.update();
         }
       }
 
+      // 3. Cập nhật KPI & Thẻ 4: Kiểm tra kỹ thuật cạo
       if (data.kyThuatCao && !data.kyThuatCao.error) {
         const kt = data.kyThuatCao;
         document.getElementById('kpi-kt-vetpham').textContent = kt.vetPham;
@@ -799,6 +806,7 @@
         }
       }
 
+      // 4. Cập nhật KPI & Thẻ 3: Tiến độ vườn cây 2027
       if (data.vuonCay2027 && !data.vuonCay2027.error) {
         const vc = data.vuonCay2027;
         document.getElementById('kpi-vc-chung').textContent = vc.chung;
@@ -831,6 +839,7 @@
         }
       }
 
+      // Render lại 4 thẻ với số liệu mới
       renderCards();
     }
 
@@ -1116,284 +1125,4 @@
     function copyLink(url, title) {
       const textArea = document.createElement('textarea');
       textArea.value = url;
-      textArea.style.position = 'fixed';
-      textArea.style.left = '-9999px';
-      document.body.appendChild(textArea);
-      textArea.focus();
-      textArea.select();
-      try {
-        document.execCommand('copy');
-        showToast(`Đã sao chép link: ${title}`);
-      } catch (err) {
-        showToast('Không thể sao chép tự động, vui lòng mở trực tiếp!');
-      }
-      document.body.removeChild(textArea);
-    }
-
-    let toastTimeout;
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      const msgEl = document.getElementById('toast-message');
-      msgEl.textContent = msg;
-      toast.classList.remove('translate-y-20', 'opacity-0');
-      toast.classList.add('translate-y-0', 'opacity-100');
-
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        toast.classList.add('translate-y-20', 'opacity-0');
-        toast.classList.remove('translate-y-0', 'opacity-100');
-      }, 3000);
-    }
-
-    // =========================================================================
-    // REAL-TIME CLOCK
-    // =========================================================================
-    function updateClock() {
-      const now = new Date();
-      const timeStr = now.toLocaleTimeString('vi-VN', {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit'
-      });
-      const dateStr = now.toLocaleDateString('vi-VN', {
-        weekday: 'long',
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric'
-      });
-
-      const clockEl = document.getElementById('live-clock');
-      const dateEl = document.getElementById('live-date');
-      if (clockEl) clockEl.textContent = timeStr;
-      if (dateEl) dateEl.textContent = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
-    }
-
-    // =========================================================================
-    // INITIALIZE SCIENTIFIC CHARTS
-    // =========================================================================
-    function initCharts() {
-      Chart.defaults.font.family = "'Be Vietnam Pro', 'Inter', sans-serif";
-      Chart.defaults.color = '#475569';
-
-      // Chart 1: 12 Production Teams (% Completion KH 2026 & Yield kg/ha)
-      const ctx1 = document.getElementById('teamsProductionChart');
-      if (ctx1) {
-        chartTeamsInstance = new Chart(ctx1, {
-          type: 'bar',
-          data: {
-            labels: [
-              'Đội 1 (T1)', 'Đội 2 (T1)', 'Đội 3 (T1)', 'Đội 4 (T1)',
-              'Đội 5 (T2)', 'Đội 6 (T2)', 'Đội 7 (T2)', 'Đội 8 (T2)',
-              'Đội 9 (T3)', 'Đội 10 (T3)', 'Đội 11 (T3)', 'Đội 12 (T3)'
-            ],
-            datasets: [
-              {
-                label: 'Năng suất BQ (kg/ha)',
-                data: [1736, 1716, 1844, 1307, 1371, 1231, 996, 1148, 1218, 1128, 1278, 1448],
-                type: 'line',
-                yAxisID: 'y1',
-                borderColor: '#0F4C81',
-                backgroundColor: '#0F4C81',
-                borderWidth: 2.5,
-                pointRadius: 4.5,
-                pointHoverRadius: 6.5,
-                tension: 0.28
-              },
-              {
-                label: '% Hoàn thành KH 2026',
-                data: [79.24, 81.01, 81.49, 83.18, 81.49, 78.98, 82.21, 83.22, 82.79, 82.06, 82.09, 84.75],
-                yAxisID: 'y',
-                backgroundColor: 'rgba(21, 115, 71, 0.86)',
-                hoverBackgroundColor: '#157347',
-                borderRadius: 6,
-                barPercentage: 0.58
-              }
-            ]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            interaction: { mode: 'index', intersect: false },
-            plugins: {
-              legend: { display: false },
-              tooltip: {
-                backgroundColor: '#0F172A',
-                padding: 12,
-                cornerRadius: 10,
-                callbacks: {
-                  afterBody: items => {
-                    const idx = items[0].dataIndex;
-                    const notes = [];
-                    if (idx === 2) {
-                      notes.push('🏆 Đứng đầu toàn Công ty về năng suất (1.844 kg/ha; 1.062,19 tấn)');
-                    }
-                    if ([0, 1, 2, 3, 8].includes(idx)) {
-                      notes.push('⚠ Lưu ý Q4: Hụt nhịp sản lượng ≥5 ngày liên tiếp');
-                    }
-                    if ([7, 9, 10].includes(idx)) {
-                      notes.push('🔍 Lưu ý KT cạo: Tăng cường kiểm tra vết phạm');
-                    }
-                    return notes;
-                  }
-                }
-              }
-            },
-            scales: {
-              x: {
-                grid: { display: false },
-                ticks: { font: { size: 11, weight: '600' } }
-              },
-              y: {
-                type: 'linear',
-                position: 'left',
-                min: 65,
-                max: 100,
-                title: {
-                  display: true,
-                  text: 'Hoàn thành KH (%)',
-                  font: { size: 11, weight: '600' },
-                  color: '#157347'
-                },
-                grid: { color: '#F1F5F9' }
-              },
-              y1: {
-                type: 'linear',
-                position: 'right',
-                min: 900,
-                max: 2000,
-                title: {
-                  display: true,
-                  text: 'Năng suất (kg/ha)',
-                  font: { size: 11, weight: '600' },
-                  color: '#0F4C81'
-                },
-                grid: { drawOnChartArea: false }
-              }
-            }
-          }
-        });
-      }
-
-      // Chart 2A: Tapping Technique Quality (4 Key Faults)
-      const ctx2a = document.getElementById('tappingQualityChart');
-      if (ctx2a) {
-        chartTappingInstance = new Chart(ctx2a, {
-          type: 'bar',
-          data: {
-            labels: [
-              'Cạn vết cạo',
-              'Sát vết / Chạm gỗ',
-              'Góc miệng không vuông',
-              'Lệch đường tiền/hậu'
-            ],
-            datasets: [
-              {
-                label: 'Tỷ lệ lỗi ghi nhận (%)',
-                data: [6.56, 5.65, 4.85, 1.98],
-                backgroundColor: ['#0F4C81', '#D97706', '#157347', '#64748B'],
-                borderRadius: 8,
-                barPercentage: 0.55
-              }
-            ]
-          },
-          options: {
-            indexAxis: 'y',
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: { display: false },
-              tooltip: {
-                backgroundColor: '#0F172A',
-                padding: 10,
-                cornerRadius: 10,
-                callbacks: {
-                  label: ctx => ` Tỷ lệ lỗi: ${ctx.parsed.x}% (74.435 điểm đo)`
-                }
-              }
-            },
-            scales: {
-              x: {
-                min: 0,
-                max: 8,
-                ticks: { callback: val => val + '%', font: { size: 11 } },
-                grid: { color: '#F1F5F9' }
-              },
-              y: {
-                grid: { display: false },
-                ticks: { font: { size: 11, weight: '600' } }
-              }
-            }
-          }
-        });
-      }
-
-      // Chart 2B: 2027 Orchard Preparation Work
-      const ctx2b = document.getElementById('orchard2027Chart');
-      if (ctx2b) {
-        chartOrchardInstance = new Chart(ctx2b, {
-          type: 'bar',
-          data: {
-            labels: [
-              'Phát cỏ luồng 3',
-              'Thiết kế phần cạo',
-              'Phát cỏ bờ bao',
-              'BQ chung 11 hạng mục',
-              'Trang bị vật tư'
-            ],
-            datasets: [
-              {
-                label: 'Tỷ lệ hoàn thành (%)',
-                data: [49.8, 41.6, 39.6, 12.7, 8.3],
-                backgroundColor: ['#157347', '#0F4C81', '#198754', '#D97706', '#64748B'],
-                borderRadius: 8,
-                barPercentage: 0.55
-              }
-            ]
-          },
-          options: {
-            indexAxis: 'y',
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: { display: false },
-              tooltip: {
-                backgroundColor: '#0F172A',
-                padding: 10,
-                cornerRadius: 10,
-                callbacks: {
-                  label: ctx => ` Tiến độ hoàn thành: ${ctx.parsed.x}%`
-                }
-              }
-            },
-            scales: {
-              x: {
-                min: 0,
-                max: 60,
-                ticks: { callback: val => val + '%', font: { size: 11 } },
-                grid: { color: '#F1F5F9' }
-              },
-              y: {
-                grid: { display: false },
-                ticks: { font: { size: 11, weight: '600' } }
-              }
-            }
-          }
-        });
-      }
-    }
-
-    // =========================================================================
-    // INITIALIZE ON PAGE LOAD & FETCH LIVE GOOGLE SHEETS DATA
-    // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
-      updateClock();
-      setInterval(updateClock, 1000);
-      updatePinnedCount();
-      renderCards();
-      initCharts();
-      lucide.createIcons();
-      fetchLiveGoogleSheetsData(false);
-    });
-  </script>
-</body>
-</html>
+      textArea.style.position = 'fixed
