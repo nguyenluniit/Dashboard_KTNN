@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Điều Hành – Phòng Kỹ Thuật Nông Nghiệp (VRG PHK)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  :root {
+    --primary: #0f5132;
+    --primary-mid: #198754;
+    --primary-light: #e8f5e9;
+    --accent: #d97706;
+    --accent-light: #fef3c7;
+    --danger: #dc2626;
+    --danger-light: #fee2e2;
+    --info: #0284c7;
+    --info-light: #e0f2fe;
+    --bg: #f3f6f4;
+    --card: #ffffff;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --shadow: 0 4px 16px rgba(15, 81, 50, 0.06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, #0b3d26 0%, #146c43 60%, #198754 100%);
+    color: #fff;
+    padding: 18px 28px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-inner {
+    max-width: 1440px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .logo-badge {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: #fff;
+    color: #0b3d26;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: -0.5px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    flex-shrink: 0;
+  }
+  .logo-badge span {
+    font-size: 9px;
+    font-weight: 700;
+    color: #198754;
+    margin-top: -2px;
+  }
+  .brand-text .org-parent {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    opacity: 0.85;
+    font-weight: 600;
+  }
+  .brand-text h1 {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    margin: 2px 0;
+  }
+  .brand-text .org-sub {
+    font-size: 12px;
+    opacity: 0.9;
+  }
+
+  .header-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .meta-pill {
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.22);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    backdrop-filter: blur(4px);
+  }
+  .meta-pill strong { font-weight: 700; color: #fde68a; }
+
+  /* Nav Tabs */
+  .nav-bar {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 0 28px;
+  }
+  .nav-inner {
+    max-width: 1440px;
+    margin: 0 auto;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+  }
+  .tab-btn {
+    padding: 14px 18px;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .tab-btn:hover { color: var(--primary); }
+  .tab-btn.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary-mid);
+  }
+
+  /* Container */
+  .container {
+    max-width: 1440px;
+    margin: 22px auto;
+    padding: 0 28px 40px;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Filter Bar */
+  .filter-bar {
+    background: var(--card);
+    padding: 14px 20px;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    margin-bottom: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .filter-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  select, input[type="text"] {
+    padding: 7px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    background: #f8fafc;
+    outline: none;
+  }
+  select:focus, input[type="text"]:focus {
+    border-color: var(--primary-mid);
+    background: #fff;
+  }
+  .btn-group {
+    display: inline-flex;
+    background: #f1f5f9;
+    padding: 3px;
+    border-radius: 8px;
+  }
+  .seg-btn {
+    padding: 5px 12px;
+    border: none;
+    background: transparent;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .seg-btn.active {
+    background: #fff;
+    color: var(--primary);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+  .kpi-card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-card::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: var(--primary-mid);
+  }
+  .kpi-card.warn::before { background: var(--accent); }
+  .kpi-card.danger::before { background: var(--danger); }
+  .kpi-card.info::before { background: var(--info); }
+  .kpi-title {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    letter-spacing: 0.3px;
+  }
+  .kpi-value {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--text);
+    margin: 6px 0 4px;
+    letter-spacing: -0.5px;
+  }
+  .kpi-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .badge-green { background: var(--primary-light); color: var(--primary); }
+  .badge-amber { background: var(--accent-light); color: #92400e; }
+  .badge-red { background: var(--danger-light); color: #991b1b; }
+  .badge-blue { background: var(--info-light); color: #075985; }
+
+  /* Grid Layouts */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    margin-bottom: 22px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 22px;
+  }
+  @media (max-width: 1024px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+
+  /* Card */
+  .card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #f1f5f9;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+  .card-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .chart-box {
+    position: relative;
+    height: 300px;
+    width: 100%;
+  }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th {
+    background: #f1f5f9;
+    color: #334155;
+    font-weight: 700;
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 2px solid #cbd5e1;
+    white-space: nowrap;
+  }
+  td {
+    padding: 9px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    white-space: nowrap;
+  }
+  tr:hover td { background: #f8fafc; }
+  tr.total-row td {
+    background: #ecfdf5;
+    font-weight: 700;
+    color: var(--primary);
+    border-top: 2px solid #a7f3d0;
+  }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .center { text-align: center; }
+
+  /* Progress Bar */
+  .prog-wrap {
+    width: 100%;
+    background: #e2e8f0;
+    height: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .prog-fill {
+    height: 100%;
+    background: var(--primary-mid);
+    border-radius: 4px;
+  }
+
+  /* Alert List */
+  .alert-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: #f8fafc;
+    border-left: 4px solid var(--primary-mid);
+    margin-bottom: 10px;
+  }
+  .alert-item.warn { border-left-color: var(--accent); background: #fffbeb; }
+  .alert-item.danger { border-left-color: var(--danger); background: #fef2f2; }
+  .alert-item strong { font-size: 13.5px; display: block; margin-bottom: 2px; }
+  .alert-item p { font-size: 12.5px; color: #475569; }
+
+  /* Direct Links */
+  .link-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+  }
+  .doc-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    transition: 0.2s;
+  }
+  .doc-link:hover {
+    border-color: var(--primary-mid);
+    background: var(--primary-light);
+    transform: translateY(-1px);
+  }
+  .doc-link .doc-title { font-weight: 700; font-size: 13.5px; color: var(--primary); }
+  .doc-link .doc-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  footer {
+    text-align: center;
+    padding: 18px;
+    font-size: 12px;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border);
+    background: #fff;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="logo-badge">VRG<span>PHK</span></div>
+      <div class="brand-text">
+        <div class="org-parent">Tập đoàn Công nghiệp Cao su Việt Nam · Công ty TNHH PTCS Phước Hòa Kampong Thom</div>
+        <h1>DASHBOARD ĐIỀU HÀNH – PHÒNG KỸ THUẬT NÔNG NGHIỆP (KTNN)</h1>
+        <div class="org-sub">Theo dõi vườn cây kinh doanh, sản lượng thi đua, chất lượng kỹ thuật cạo & vật tư năm 2026</div>
+      </div>
+    </div>
+    <div class="header-meta">
+      <div class="meta-pill">Vườn cây KD: <strong>415 lô · 7.664,28 ha</strong></div>
+      <div class="meta-pill">Cập nhật: <strong>05/12/2026</strong></div>
+    </div>
+  </div>
+</header>
+
+<nav class="nav-bar">
+  <div class="nav-inner">
+    <button class="tab-btn active" onclick="switchTab('overview', this)">1. Tổng quan điều hành</button>
+    <button class="tab-btn" onclick="switchTab('yield', this)">2. Năng suất vườn cây (T1–T11)</button>
+    <button class="tab-btn" onclick="switchTab('race', this)">3. Thi đua nước rút Q4 (05/12)</button>
+    <button class="tab-btn" onclick="switchTab('quality', this)">4. Kỹ thuật cạo & Tay nghề</button>
+    <button class="tab-btn" onclick="switchTab('tasks', this)">5. Nhiệm vụ trọng tâm T12/2026</button>
+  </div>
+</nav>
+
+<main class="container">
+
+  <!-- TAB 1: TỔNG QUAN -->
+  <section id="tab-overview" class="tab-panel active">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-title">Diện tích vườn cây KD</div>
+        <div class="kpi-value">7.664,28 ha</div>
+        <div class="kpi-sub"><span class="badge badge-green">415 lô</span> 3.197.810 cây cạo (mật độ bq 417 cây/ha)</div>
+      </div>
+      <div class="kpi-card info">
+        <div class="kpi-title">Lũy kế sản lượng (đến 05/12)</div>
+        <div class="kpi-value">9.648,33 tấn</div>
+        <div class="kpi-sub"><span class="badge badge-blue">81,77% KH</span> Kế hoạch giao lại: 11.800,00 tấn</div>
+      </div>
+      <div class="kpi-card warn">
+        <div class="kpi-title">Sản lượng còn phải làm</div>
+        <div class="kpi-value">2.151,67 tấn</div>
+        <div class="kpi-sub"><span class="badge badge-amber">86,07 tấn/ngày</span> Thực tế bq: 46,35 tấn/ngày (25 ngày còn lại)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">Năng suất lũy kế T1–T11</div>
+        <div class="kpi-value">1.357 kg/ha</div>
+        <div class="kpi-sub"><span class="badge badge-green">10.396,79 tấn</span> (số liệu sổ kỹ thuật T1–T11)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">Chất lượng kỹ thuật (7 tháng KT)</div>
+        <div class="kpi-value">0,088</div>
+        <div class="kpi-sub"><span class="badge badge-green">Giảm 0,035</span> vết phạm/cây so CK 2025 · 54,8% Giỏi–XS</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Tiến độ hoàn thành KH năm theo Tổ ĐHSX (đến 05/12/2026)</div>
+            <div class="card-sub">So sánh Kế hoạch giao lại và Lũy kế thực hiện (tấn)</div>
+          </div>
+        </div>
+        <div class="chart-box"><canvas id="chartOverviewTo"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Diễn biến sản lượng & g/cây/lát qua các tháng (T1–T11/2026)</div>
+            <div class="card-sub">Tổng hợp 415 lô vườn cây kinh doanh</div>
+          </div>
+        </div>
+        <div class="chart-box"><canvas id="chartOverviewMonthly"></canvas></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Điểm nhấn & Cảnh báo điều hành cần xử lý ngay</div>
+        </div>
+        <div class="alert-item danger">
+          <div>
+            <strong>1. Tiến độ nước rút Q4 (5 đội hụt kế hoạch ≥ 5 ngày liên tiếp)</strong>
+            <p>Toàn Công ty đạt 81,77% KH (9.648,33 / 11.800 tấn), còn thiếu 2.151,67 tấn (cần 86,07 tấn/ngày). Các đội cần đôn đốc gấp: <b>Đội 1</b> (hụt 14 ngày), <b>Đội 3</b> (hụt 14 ngày), <b>Đội 4</b> (hụt 10 ngày), <b>Đội 2</b> (hụt 9 ngày) và <b>Đội 9</b> (hụt 5 ngày).</p>
+          </div>
+        </div>
+        <div class="alert-item warn">
+          <div>
+            <strong>2. Chất lượng kỹ thuật cạo: Góc không vuông tăng & 3 đội vượt ngưỡng lỗi</strong>
+            <p>BQ vết phạm/cây chung đạt 0,088 (tốt hơn CK 2025 là 0,124), nhưng lỗi <b>Góc không vuông tăng +0,98%</b> (4,84%). Ba đội vượt 1,25 lần mức chung cần kèm cặp: <b>Đội 8</b> (0,144), <b>Đội 10</b> (0,141), <b>Đội 11</b> (0,136).</p>
+          </div>
+        </div>
+        <div class="alert-item">
+          <div>
+            <strong>3. Phân hóa năng suất giữa các Tổ ĐHSX và Dòng vô tính</strong>
+            <p>Lũy kế T1–T11, <b>NT 1 (Tổ 1)</b> dẫn đầu đạt 1.662 kg/ha (+22,5% so BQ Công ty), trong khi <b>NT 2 (Tổ 2)</b> đạt 1.196 kg/ha (-11,8%). Giống <b>RRIV 4</b> đạt năng suất cao nhất (1.883 kg/ha), kế đến <b>PB 260</b> (1.441 kg/ha).</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Truy cập nhanh hệ thống dữ liệu Google Sheets KTNN</div>
+        </div>
+        <div class="link-grid">
+          <a class="doc-link" href="https://docs.google.com/spreadsheets/d/1YHpvaA7qZQRSkKgoBe5RgQ8zLhdkFcqUzdAdFvBkr8k/edit" target="_blank">
+            <div>
+              <div class="doc-title">Dashboard Năng suất vườn cây 2026</div>
+              <div class="doc-desc">415 lô · Chi tiết NT 1, NT 2, NT 3, Đội, Giống, Mặt cạo</div>
+            </div>
+            <span>↗</span>
+          </a>
+          <a class="doc-link" href="https://docs.google.com/spreadsheets/d/1CT87EqKFfhnUux2uquuRtcIeXs6ZngkExkCQyNLYobE/edit" target="_blank">
+            <div>
+              <div class="doc-title">Theo dõi Sản lượng thi đua Q4/2026</div>
+              <div class="doc-desc">Tiến độ nước rút & tính thưởng công T10–T12/2026</div>
+            </div>
+            <span>↗</span>
+          </a>
+          <a class="doc-link" href="https://docs.google.com/spreadsheets/d/1-ShEPvGvo11T9tGLH5NI8XyyFEHjMQiiwuwonpwR8JM/edit" target="_blank">
+            <div>
+              <div class="doc-title">Tổng hợp Kiểm tra Kỹ thuật cạo 2026</div>
+              <div class="doc-desc">8.211 lượt CN · 41.060 cây · Phân hạng tay nghề & lỗi</div>
+            </div>
+            <span>↗</span>
+          </a>
+          <a class="doc-link" href="https://docs.google.com/spreadsheets/d/1B9hJS00nzA6tDuzMnikM7Nz9W-eQc4LXL_KPq1CSAf4/edit" target="_blank">
+            <div>
+              <div class="doc-title">Tra cứu vi phạm (TTBV – Song ngữ)</div>
+              <div class="doc-desc">Hệ thống tra cứu vi phạm Việt – Khmer toàn Công ty</div>
+            </div>
+            <span>↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: NĂNG SUẤT VƯỜN CÂY -->
+  <section id="tab-yield" class="tab-panel">
+    <div class="filter-bar">
+      <div class="filter-group">
+        <span class="filter-label">Kỳ số liệu:</span>
+        <div class="btn-group" id="yieldPeriodGroup">
+          <button class="seg-btn active" onclick="setYieldPeriod('ytd11', this)">Lũy kế T1–T11/2026</button>
+          <button class="seg-btn" onclick="setYieldPeriod('q3', this)">Quý III (T7–T9/2026)</button>
+        </div>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">Lọc Tổ ĐHSX:</span>
+        <select id="yieldOrgFilter" onchange="renderYieldTab()">
+          <option value="ALL">Toàn Công ty (12 Đội · 415 lô)</option>
+          <option value="NT 1">Tổ 1 – NT 1 (Đội 1–4 · 146 lô)</option>
+          <option value="NT 2">Tổ 2 – NT 2 (Đội 5–8 · 130 lô)</option>
+          <option value="NT 3">Tổ 3 – NT 3 (Đội 9–12 · 139 lô)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="kpi-grid" id="yieldKpiGrid"></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Năng suất theo Đội sản xuất (kg/ha)</div>
+            <div class="card-sub">Đường nét đứt thể hiện bình quân chung toàn Công ty</div>
+          </div>
+        </div>
+        <div class="chart-box"><canvas id="chartYieldTeam"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Cơ cấu diện tích & Năng suất theo Dòng vô tính chủ lực</div>
+            <div class="card-sub">Top 8 giống cao su chiếm >95% diện tích Công ty</div>
+          </div>
+        </div>
+        <div class="chart-box"><canvas id="chartYieldClone"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Bảng tổng hợp năng suất chi tiết theo Tổ ĐHSX và Đội sản xuất</div>
+        <div class="card-sub" id="yieldTableSub">Kỳ: Lũy kế T1–T11/2026</div>
+      </div>
+      <div class="table-wrap">
+        <table id="yieldTable"></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: THI ĐUA NƯỚC RÚT Q4 -->
+  <section id="tab-race" class="tab-panel">
+    <div class="filter-bar">
+      <div class="filter-group">
+        <span class="filter-label">Lọc Tổ ĐHSX:</span>
+        <select id="raceOrgFilter" onchange="renderRaceTab()">
+          <option value="ALL">Toàn Công ty (12 Đội)</option>
+          <option value="Tổ 1">Tổ 1 (Đội 1–4)</option>
+          <option value="Tổ 2">Tổ 2 (Đội 5–8)</option>
+          <option value="Tổ 3">Tổ 3 (Đội 9–12)</option>
+        </select>
+        <label style="font-size:13px; display:flex; align-items:center; gap:6px; margin-left:10px; cursor:pointer;">
+          <input type="checkbox" id="raceAlertOnly" onchange="renderRaceTab()"> Chỉ hiện đội đang có nhắc nhở hụt tiến độ
+        </label>
+      </div>
+      <div class="card-sub">Số liệu đến <b>05/12/2026</b> · Còn <b>25 ngày</b> kết thúc năm</div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">So sánh Sản lượng cần làm/ngày vs Thực tế bình quân/ngày (tấn)</div>
+            <div class="card-sub">Khoảng cách tốc độ khai thác 25 ngày cuối năm</div>
+          </div>
+        </div>
+        <div class="chart-box"><canvas id="chartRaceSpeed"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Tiến độ hoàn thành KH tháng 10, tháng 11 & lũy kế năm (%)</div>
+            <div class="card-sub">Cơ sở xét thưởng công thi đua Q4/2026</div>
+          </div>
+        </div>
+        <div class="chart-box"><canvas id="chartRaceProgress"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Chi tiết tiến độ thi đua & định mức sản lượng ngày còn lại theo Đội</div>
+      </div>
+      <div class="table-wrap">
+        <table id="raceTable"></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: KỸ THUẬT CẠO -->
+  <section id="tab-quality" class="tab-panel">
+    <div class="filter-bar">
+      <div class="filter-group">
+        <span class="filter-label">Lọc Tổ ĐHSX:</span>
+        <select id="qualOrgFilter" onchange="renderQualityTab()">
+          <option value="ALL">Toàn Công ty (8.211 lượt CN · 41.060 cây)</option>
+          <option value="Tổ 1">Tổ 1 (Đội 1–4)</option>
+          <option value="Tổ 2">Tổ 2 (Đội 5–8)</option>
+          <option value="Tổ 3">Tổ 3 (Đội 9–12)</option>
+        </select>
+      </div>
+      <div class="card-sub">Tổng hợp 7 tháng có dữ liệu kiểm tra (T1, T6, T7, T8, T9, T10, T11/2026)</div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Bình quân vết phạm/cây theo Đội sản xuất</div>
+            <div class="card-sub">Ngưỡng cảnh báo: > 0,110 vết/cây (1,25 lần BQ Công ty 0,088)</div>
+          </div>
+        </div>
+        <div class="chart-box"><canvas id="chartQualDefects"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Tỷ lệ tay nghề Giỏi + Xuất sắc theo Đội (%)</div>
+            <div class="card-sub">Bình quân toàn Công ty đạt 54,8% (7,1% Xuất sắc · 47,6% Giỏi)</div>
+          </div>
+        </div>
+        <div class="chart-box"><canvas id="chartQualSkill"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Bảng tổng hợp chỉ tiêu kỹ thuật & tay nghề công nhân theo Đội (Cả năm 2026)</div>
+      </div>
+      <div class="table-wrap">
+        <table id="qualTable"></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: NHIỆM VỤ TRỌNG TÂM -->
+  <section id="tab-tasks" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Kế hoạch công tác trọng tâm Phòng KTNN – Tháng 12/2026</div>
+        </div>
+        <div class="alert-item">
+          <div>
+            <strong>1. Dự trù vật tư, phân bón & phòng trị bệnh năm 2027</strong>
+            <p>Hoàn thiện dự trù vật tư phòng trị bệnh phấn trắng mùa lá mới 2027 (trình CĐC xem xét sớm); rà soát cơ cấu, số lượng phân bón và vật tư nông nghiệp năm 2027 sát thực tế vườn cây.</p>
+          </div>
+        </div>
+        <div class="alert-item warn">
+          <div>
+            <strong>2. Khắc phục tồn tại theo Biên bản kiểm tra của VRG (20/10/2026)</strong>
+            <p>Đôn đốc các Tổ ĐHSX hoàn tất khắc phục các tồn tại kỹ thuật trên lô theo kiến nghị của đoàn kiểm tra Tập đoàn; tổng hợp báo cáo kết quả thực hiện đúng thời hạn.</p>
+          </div>
+        </div>
+        <div class="alert-item">
+          <div>
+            <strong>3. Quản lý khai thác, chống thất thoát mủ & kiểm kê cuối năm</strong>
+            <p>Phối hợp P.QLCL kiểm tra ngẫu nhiên khâu giao nhận mủ hằng tháng; phối hợp P.TTBV tuần tra bảo vệ sản phẩm, kiểm soát công nhân ra/vào lô sáng – chiều; chuẩn bị hồ sơ kiểm kê vườn cây thời điểm 01/01/2027 (18 biểu mẫu quy định).</p>
+          </div>
+        </div>
+        <div class="alert-item">
+          <div>
+            <strong>4. Chuyển đổi số & Sáng kiến cải tiến kỹ thuật</strong>
+            <p>Triển khai ký số nội bộ trong tháng 12/2026; vận hành AppSheet kiểm tra kỹ thuật cạo mủ 3 Tổ – 12 Đội – 24 Tổ nhỏ; hoàn thiện hồ sơ sáng kiến cải tiến kỹ thuật phục vụ sản xuất.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Các mốc thời gian điều hành cuối năm 2026</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Mốc thời gian</th>
+                <th>Nội dung công việc</th>
+                <th>Đơn vị phối hợp</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>10/12/2026</strong></td>
+                <td>Hoàn thành đánh giá, xếp loại cuối năm</td>
+                <td>TCHC, các Phòng/Tổ ĐHSX</td>
+              </tr>
+              <tr>
+                <td><strong>15/12/2026</strong></td>
+                <td>Nộp báo cáo tổng kết công tác năm 2026</td>
+                <td>KTNN, các Phòng nghiệp vụ</td>
+              </tr>
+              <tr>
+                <td><strong>20/12/2026</strong></td>
+                <td>Chốt hồ sơ thanh quyết toán vật tư, chi phí năm 2026</td>
+                <td>TCKT, KH-XDCB, KTNN</td>
+              </tr>
+              <tr>
+                <td><strong>24–25/12/2026</strong></td>
+                <td>Tổng kết hoạt động SXKD năm 2026</td>
+                <td>Ban TGĐ, các Phòng, Tổ ĐHSX</td>
+              </tr>
+              <tr>
+                <td><strong>31/12/2026</strong></td>
+                <td>Kết thúc chiến dịch thi đua nước rút 3 tháng cuối năm</td>
+                <td>Toàn Công ty (12 Đội SX)</td>
+              </tr>
+              <tr>
+                <td><strong>01/01/2027</strong></td>
+                <td>Chốt số liệu kiểm kê vườn cây định kỳ đầu năm 2027</td>
+                <td>KTNN, 3 Tổ ĐHSX</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Phòng Kỹ thuật Nông nghiệp · Công ty TNHH Phát triển Cao su Phước Hòa Kampong Thom · Dữ liệu tổng hợp đến 05/12/2026
+</footer>
+
+<script>
+// ==================== DATASET ====================
+const monthlyData = [
+  { m: 'T1', sl: 1558.29, lk: 1558.29, ns: 203, nslk: 203, gcl: 49.9 },
+  { m: 'T2', sl: 370.39,  lk: 1928.68, ns: 48,  nslk: 252, gcl: 21.0 },
+  { m: 'T3', sl: 0,       lk: 1928.68, ns: 0,   nslk: 252, gcl: 0 },
+  { m: 'T4', sl: 267.78,  lk: 2196.46, ns: 35,  nslk: 287, gcl: 16.7 },
+  { m: 'T5', sl: 291.71,  lk: 2488.16, ns: 38,  nslk: 325, gcl: 14.1 },
+  { m: 'T6', sl: 1147.94, lk: 3636.10, ns: 150, nslk: 474, gcl: 41.1 },
+  { m: 'T7', sl: 1451.14, lk: 5087.24, ns: 189, nslk: 664, gcl: 47.9 },
+  { m: 'T8', sl: 1344.85, lk: 6432.10, ns: 175, nslk: 839, gcl: 43.1 },
+  { m: 'T9', sl: 1113.57, lk: 7545.66, ns: 145, nslk: 985, gcl: 38.9 },
+  { m: 'T10', sl: 1342.79, lk: 8888.45, ns: 175, nslk: 1160, gcl: 42.4 },
+  { m: 'T11', sl: 1508.34, lk: 10396.79, ns: 197, nslk: 1357, gcl: 47.2 }
+];
+
+const teamsYield = [
+  // Lũy kế T1-T11 tính tổng hợp từ các bảng dữ liệu (T1-T10 + T11) & Quý III
+  { doi: 'Đội 1', org: 'NT 1', lo: 39, dt: 581.81, cay: 263955, sl11: 1017.85, ns11: 1749, slq3: 388.58, nsq3: 668, gclq3: 54.0 },
+  { doi: 'Đội 2', org: 'NT 1', lo: 29, dt: 581.99, cay: 269325, sl11: 1003.42, ns11: 1724, slq3: 371.57, nsq3: 638, gclq3: 51.1 },
+  { doi: 'Đội 3', org: 'NT 1', lo: 38, dt: 575.88, cay: 251238, sl11: 1068.12, ns11: 1855, slq3: 414.02, nsq3: 719, gclq3: 61.4 },
+  { doi: 'Đội 4', org: 'NT 1', lo: 40, dt: 633.73, cay: 267179, sl11: 856.11,  ns11: 1351, slq3: 325.63, nsq3: 514, gclq3: 44.8 },
+  { doi: 'Đội 5', org: 'NT 2', lo: 31, dt: 672.98, cay: 280131, sl11: 924.85,  ns11: 1374, slq3: 337.54, nsq3: 502, gclq3: 41.5 },
+  { doi: 'Đội 6', org: 'NT 2', lo: 36, dt: 709.05, cay: 281322, sl11: 882.40,  ns11: 1244, slq3: 312.70, nsq3: 441, gclq3: 38.4 },
+  { doi: 'Đội 7', org: 'NT 2', lo: 30, dt: 619.26, cay: 235077, sl11: 614.20,  ns11: 992,  slq3: 207.74, nsq3: 335, gclq3: 31.3 },
+  { doi: 'Đội 8', org: 'NT 2', lo: 33, dt: 700.87, cay: 269923, sl11: 810.55,  ns11: 1156, slq3: 290.36, nsq3: 414, gclq3: 37.1 },
+  { doi: 'Đội 9', org: 'NT 3', lo: 37, dt: 660.95, cay: 274666, sl11: 801.30,  ns11: 1212, slq3: 305.74, nsq3: 463, gclq3: 38.7 },
+  { doi: 'Đội 10', org: 'NT 3', lo: 29, dt: 641.97, cay: 260266, sl11: 721.85, ns11: 1124, slq3: 271.63, nsq3: 423, gclq3: 36.6 },
+  { doi: 'Đội 11', org: 'NT 3', lo: 40, dt: 645.07, cay: 274459, sl11: 818.40, ns11: 1269, slq3: 319.06, nsq3: 495, gclq3: 40.4 },
+  { doi: 'Đội 12', org: 'NT 3', lo: 33, dt: 640.72, cay: 270269, sl11: 877.74, ns11: 1370, slq3: 365.01, nsq3: 570, gclq3: 47.4 }
+];
+
+const clonesData = [
+  { name: 'PB 260', lo: 160, dt: 3140.09, nsq3: 542, ns11: 1441 },
+  { name: 'RRIV 124', lo: 103, dt: 1865.96, nsq3: 441, ns11: 1185 },
+  { name: 'RRIV 4', lo: 35, dt: 660.96, nsq3: 722, ns11: 1883 },
+  { name: 'RRIV 114', lo: 22, dt: 363.32, nsq3: 457, ns11: 1188 },
+  { name: 'RRIV 5', lo: 16, dt: 289.99, nsq3: 473, ns11: 1218 },
+  { name: 'RRIC 121', lo: 13, dt: 268.14, nsq3: 375, ns11: 1062 },
+  { name: 'RRIV 1', lo: 23, dt: 256.91, nsq3: 500, ns11: 1312 },
+  { name: 'GT 1', lo: 11, dt: 227.58, nsq3: 467, ns11: 1248 }
+];
+
+const raceData = [
+  { doi: 'Đội 1', org: 'Tổ 1', kh: 1222.00, lk: 968.29, pct: 79.24, t10: 91.33, t11: 78.31, t12: 10.95, diff: -37.50, need: 10.15, act: 4.35, eta: '02/02/2027', note: 'NHẮC NHỞ: hụt 14 ngày liên tiếp', alert: true },
+  { doi: 'Đội 2', org: 'Tổ 1', kh: 1187.00, lk: 961.57, pct: 81.01, t10: 97.53, t11: 83.73, t12: 13.30, diff: -15.80, need: 9.02,  act: 4.56, eta: '24/01/2027', note: 'NHẮC NHỞ: hụt 9 ngày liên tiếp', alert: true },
+  { doi: 'Đội 3', org: 'Tổ 1', kh: 1235.00, lk: 1006.43, pct: 81.49, t10: 95.16, t11: 82.94, t12: 12.67, diff: -22.12, need: 9.14, act: 4.66, eta: '24/01/2027', note: 'NHẮC NHỞ: hụt 14 ngày liên tiếp', alert: true },
+  { doi: 'Đội 4', org: 'Tổ 1', kh: 928.00,  lk: 771.92, pct: 83.18, t10: 102.47, t11: 93.29, t12: 12.29, diff: 3.37,   need: 6.24,  act: 3.81, eta: '15/01/2027', note: 'NHẮC NHỞ: hụt 10 ngày liên tiếp', alert: true },
+  { doi: 'Đội 5', org: 'Tổ 2', kh: 1067.00, lk: 869.51, pct: 81.49, t10: 89.82, t11: 91.37, t12: 14.76, diff: -10.18, need: 7.90,  act: 4.16, eta: '22/01/2027', note: 'Bình thường', alert: false },
+  { doi: 'Đội 6', org: 'Tổ 2', kh: 979.00,  lk: 773.24, pct: 78.98, t10: 81.55, t11: 83.32, t12: 17.79, diff: -24.76, need: 8.23,  act: 3.53, eta: '02/02/2027', note: 'Cần bám sát tiến độ', alert: false },
+  { doi: 'Đội 7', org: 'Tổ 2', kh: 666.00,  lk: 547.50, pct: 82.21, t10: 97.24, t11: 93.63, t12: 17.63, diff: 3.73,   need: 4.74,  act: 2.81, eta: '17/01/2027', note: 'Vượt tiến độ (+3,73t)', alert: false },
+  { doi: 'Đội 8', org: 'Tổ 2', kh: 867.00,  lk: 721.48, pct: 83.22, t10: 93.28, t11: 87.85, t12: 19.07, diff: -3.90,  need: 5.82,  act: 3.46, eta: '17/01/2027', note: 'Bình thường', alert: false },
+  { doi: 'Đội 9', org: 'Tổ 3', kh: 894.00,  lk: 740.18, pct: 82.79, t10: 100.15, t11: 91.37, t12: 10.60, diff: -3.46, need: 6.15,  act: 3.57, eta: '18/01/2027', note: 'NHẮC NHỞ: hụt 5 ngày liên tiếp', alert: true },
+  { doi: 'Đội 10', org: 'Tổ 3', kh: 816.00, lk: 669.60, pct: 82.06, t10: 96.69, t11: 92.12, t12: 16.96, diff: 1.64,   need: 5.86,  act: 3.34, eta: '18/01/2027', note: 'Vượt tiến độ (+1,64t)', alert: false },
+  { doi: 'Đội 11', org: 'Tổ 3', kh: 927.00, lk: 760.94, pct: 82.09, t10: 96.44, t11: 92.87, t12: 11.98, diff: -3.69,  need: 6.64,  act: 3.70, eta: '19/01/2027', note: 'Bình thường', alert: false },
+  { doi: 'Đội 12', org: 'Tổ 3', kh: 1012.00, lk: 857.67, pct: 84.75, t10: 107.93, t11: 97.55, t12: 13.58, diff: 17.26, need: 6.17, act: 4.39, eta: '10/01/2027', note: 'Dẫn đầu Công ty (+17,26t)', alert: false }
+];
+
+const qualData = [
+  { doi: 'Đội 1', org: 'Tổ 1', cn: 715, bq: 0.068, gkv: 7.03, lech: 1.76, can: 0.11, sat: 0.00, gxs: 79.4 },
+  { doi: 'Đội 2', org: 'Tổ 1', cn: 710, bq: 0.070, gkv: 7.35, lech: 1.97, can: 0.77, sat: 0.00, gxs: 73.4 },
+  { doi: 'Đội 3', org: 'Tổ 1', cn: 659, bq: 0.044, gkv: 4.04, lech: 8.41, can: 6.10, sat: 6.29, gxs: 65.1 },
+  { doi: 'Đội 4', org: 'Tổ 1', cn: 656, bq: 0.058, gkv: 2.65, lech: 6.28, can: 5.89, sat: 7.75, gxs: 67.8 },
+  { doi: 'Đội 5', org: 'Tổ 2', cn: 751, bq: 0.055, gkv: 6.05, lech: 2.61, can: 4.48, sat: 1.92, gxs: 36.9 },
+  { doi: 'Đội 6', org: 'Tổ 2', cn: 662, bq: 0.086, gkv: 6.19, lech: 1.06, can: 4.27, sat: 1.08, gxs: 50.3 },
+  { doi: 'Đội 7', org: 'Tổ 2', cn: 613, bq: 0.092, gkv: 2.41, lech: 0.20, can: 7.25, sat: 9.23, gxs: 52.2 },
+  { doi: 'Đội 8', org: 'Tổ 2', cn: 677, bq: 0.144, gkv: 2.36, lech: 0.97, can: 8.23, sat: 8.15, gxs: 41.7 },
+  { doi: 'Đội 9', org: 'Tổ 3', cn: 709, bq: 0.094, gkv: 6.47, lech: 1.21, can: 4.78, sat: 3.77, gxs: 55.3 },
+  { doi: 'Đội 10', org: 'Tổ 3', cn: 694, bq: 0.141, gkv: 4.27, lech: 1.70, can: 9.26, sat: 6.73, gxs: 38.3 },
+  { doi: 'Đội 11', org: 'Tổ 3', cn: 696, bq: 0.136, gkv: 3.61, lech: 0.46, can: 12.13, sat: 6.21, gxs: 57.9 },
+  { doi: 'Đội 12', org: 'Tổ 3', cn: 669, bq: 0.075, gkv: 4.88, lech: 0.97, can: 8.79, sat: 11.56, gxs: 38.5 }
+];
+
+// ==================== STATE & CHARTS ====================
+let currentYieldPeriod = 'ytd11';
+let charts = {};
+
+function fmt(n, dec=2) {
+  return n.toLocaleString('vi-VN', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+}
+function fmtInt(n) {
+  return Math.round(n).toLocaleString('vi-VN');
+}
+
+function switchTab(tabId, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tabId).classList.add('active');
+  btn.classList.add('active');
+}
+
+function destroyChart(id) {
+  if (charts[id]) { charts[id].destroy(); }
+}
+
+// ==================== INIT OVERVIEW ====================
+function initOverviewCharts() {
+  destroyChart('chartOverviewTo');
+  charts['chartOverviewTo'] = new Chart(document.getElementById('chartOverviewTo'), {
+    type: 'bar',
+    data: {
+      labels: ['Tổ 1 (Đội 1–4)', 'Tổ 2 (Đội 5–8)', 'Tổ 3 (Đội 9–12)'],
+      datasets: [
+        { label: 'KH năm giao lại (tấn)', data: [4572, 3579, 3649], backgroundColor: '#cbd5e1', borderRadius: 6 },
+        { label: 'Lũy kế TH đến 05/12 (tấn)', data: [3708.21, 2911.73, 3028.39], backgroundColor: '#198754', borderRadius: 6 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'top' } },
+      scales: { y: { beginAtZero: true } }
+    }
+  });
+
+  destroyChart('chartOverviewMonthly');
+  charts['chartOverviewMonthly'] = new Chart(document.getElementById('chartOverviewMonthly'), {
+    type: 'bar',
+    data: {
+      labels: monthlyData.map(d => d.m),
+      datasets: [
+        {
+          label: 'Sản lượng tháng (tấn)',
+          data: monthlyData.map(d => d.sl),
+          backgroundColor: 'rgba(25, 135, 84, 0.8)',
+          borderRadius: 5,
+          yAxisID: 'y'
+        },
+        {
+          label: 'g/cây/lát cạo',
+          data: monthlyData.map(d => d.gcl),
+          type: 'line',
+          borderColor: '#d97706',
+          backgroundColor: '#d97706',
+          borderWidth: 2.5,
+          tension: 0.3,
+          yAxisID: 'y1'
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        y: { beginAtZero: true, title: { display: true, text: 'Tấn' } },
+        y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'g/cây/lát' } }
+      }
+    }
+  });
+}
+
+// ==================== RENDER YIELD TAB ====================
+function setYieldPeriod(p, btn) {
+  currentYieldPeriod = p;
+  document.querySelectorAll('#yieldPeriodGroup .seg-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderYieldTab();
+}
+
+function renderYieldTab() {
+  const org = document.getElementById('yieldOrgFilter').value;
+  const rows = org === 'ALL' ? teamsYield : teamsYield.filter(r => r.org === org);
+  const is11 = currentYieldPeriod === 'ytd11';
+
+  const totLo = rows.reduce((s, r) => s + r.lo, 0);
+  const totDt = rows.reduce((s, r) => s + r.dt, 0);
+  const totCay = rows.reduce((s, r) => s + r.cay, 0);
+  const totSl = rows.reduce((s, r) => s + (is11 ? r.sl11 : r.slq3), 0);
+  const nsHa = (totSl * 1000) / totDt;
+  const nsCay = (totSl * 1000) / totCay;
+  const companyAvg = is11 ? 1357 : 510;
+
+  document.getElementById('yieldKpiGrid').innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-title">Số lô & Diện tích</div>
+      <div class="kpi-value">${fmt(totDt)} ha</div>
+      <div class="kpi-sub"><span class="badge badge-green">${totLo} lô</span> ${fmtInt(totCay)} cây cạo</div>
+    </div>
+    <div class="kpi-card info">
+      <div class="kpi-title">Sản lượng ${is11 ? 'T1–T11' : 'Quý III'}</div>
+      <div class="kpi-value">${fmt(totSl)} tấn</div>
+      <div class="kpi-sub">Chiếm ${fmt((totSl / (is11 ? 10396.79 : 3909.56))*100, 1)}% toàn Công ty</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">Năng suất bình quân</div>
+      <div class="kpi-value">${fmtInt(nsHa)} kg/ha</div>
+      <div class="kpi-sub">BQ Công ty: ${fmtInt(companyAvg)} kg/ha</div>
+    </div>
+    <div class="kpi-card warn">
+      <div class="kpi-title">Năng suất trên cây</div>
+      <div class="kpi-value">${fmt(nsCay)} kg/cây</div>
+      <div class="kpi-sub">Mật độ bq: ${fmtInt(totCay / totDt)} cây/ha</div>
+    </div>
+  `;
+
+  destroyChart('chartYieldTeam');
+  charts['chartYieldTeam'] = new Chart(document.getElementById('chartYieldTeam'), {
+    type: 'bar',
+    data: {
+      labels: rows.map(r => r.doi),
+      datasets: [
+        {
+          label: 'Năng suất (kg/ha)',
+          data: rows.map(r => is11 ? r.ns11 : r.nsq3),
+          backgroundColor: rows.map(r => (is11 ? r.ns11 : r.nsq3) >= companyAvg ? '#198754' : '#f59e0b'),
+          borderRadius: 6
+        },
+        {
+          label: 'BQ Công ty',
+          data: rows.map(() => companyAvg),
+          type: 'line',
+          borderColor: '#dc2626',
+          borderDash: [6, 4],
+          borderWidth: 2,
+          pointRadius: 0
+        }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+  });
+
+  destroyChart('chartYieldClone');
+  charts['chartYieldClone'] = new Chart(document.getElementById('chartYieldClone'), {
+    type: 'bar',
+    data: {
+      labels: clonesData.map(c => c.name),
+      datasets: [
+        { label: 'Diện tích (ha)', data: clonesData.map(c => c.dt), backgroundColor: '#94a3b8', borderRadius: 5, yAxisID: 'y' },
+        { label: is11 ? 'NS T1–T11 (kg/ha)' : 'NS Q3 (kg/ha)', data: clonesData.map(c => is11 ? c.ns11 : c.nsq3), type: 'line', borderColor: '#0f5132', backgroundColor: '#0f5132', borderWidth: 2.5, yAxisID: 'y1' }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        y: { beginAtZero: true, title: { display: true, text: 'Diện tích (ha)' } },
+        y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'kg/ha' } }
+      }
+    }
+  });
+
+  document.getElementById('yieldTableSub').textContent = `Kỳ: ${is11 ? 'Lũy kế T1–T11/2026' : 'Quý III (T7–T9/2026)'}`;
+  let tbody = rows.map(r => {
+    const sl = is11 ? r.sl11 : r.slq3;
+    const ns = is11 ? r.ns11 : r.nsq3;
+    const diffPct = ((ns - companyAvg) / companyAvg) * 100;
+    return `<tr>
+      <td><strong>${r.doi}</strong></td>
+      <td>${r.org}</td>
+      <td class="num">${r.lo}</td>
+      <td class="num">${fmt(r.dt)}</td>
+      <td class="num">${fmtInt(r.cay)}</td>
+      <td class="num"><strong>${fmt(sl)}</strong></td>
+      <td class="num"><strong>${fmtInt(ns)}</strong></td>
+      <td class="num">${fmt((sl*1000)/r.cay)}</td>
+      <td class="center"><span class="badge ${diffPct >= 0 ? 'badge-green' : 'badge-amber'}">${diffPct >= 0 ? '+' : ''}${fmt(diffPct, 1)}%</span></td>
+    </tr>`;
+  }).join('');
+
+  const totDiff = ((nsHa - companyAvg) / companyAvg) * 100;
+  document.getElementById('yieldTable').innerHTML = `
+    <thead>
+      <tr>
+        <th>Đội SX</th><th>Tổ ĐHSX</th><th class="num">Số lô</th><th class="num">Diện tích (ha)</th>
+        <th class="num">Cây cạo</th><th class="num">Sản lượng (tấn)</th><th class="num">Năng suất (kg/ha)</th>
+        <th class="num">NS (kg/cây)</th><th class="center">So BQ Công ty</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${tbody}
+      <tr class="total-row">
+        <td colspan="2">TỔNG CỘNG NHÓM LỌC</td>
+        <td class="num">${totLo}</td>
+        <td class="num">${fmt(totDt)}</td>
+        <td class="num">${fmtInt(totCay)}</td>
+        <td class="num">${fmt(totSl)}</td>
+        <td class="num">${fmtInt(nsHa)}</td>
+        <td class="num">${fmt(nsCay)}</td>
+        <td class="center">${totDiff >= 0 ? '+' : ''}${fmt(totDiff, 1)}%</td>
+      </tr>
+    </tbody>
+  `;
+}
+
+// ==================== RENDER RACE TAB ====================
+function renderRaceTab() {
+  const org = document.getElementById('raceOrgFilter').value;
+  const alertOnly = document.getElementById('raceAlertOnly').checked;
+  let rows = raceData;
+  if (org !== 'ALL') rows = rows.filter(r => r.org === org);
+  if (alertOnly) rows = rows.filter(r => r.alert);
+
+  destroyChart('chartRaceSpeed');
+  charts['chartRaceSpeed'] = new Chart(document.getElementById('chartRaceSpeed'), {
+    type: 'bar',
+    data: {
+      labels: rows.map(r => r.doi),
+      datasets: [
+        { label: 'Cần làm/ngày để đủ KH (tấn)', data: rows.map(r => r.need), backgroundColor: '#f59e0b', borderRadius: 5 },
+        { label: 'Bình quân thực tế/ngày (tấn)', data: rows.map(r => r.act), backgroundColor: '#198754', borderRadius: 5 }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+  });
+
+  destroyChart('chartRaceProgress');
+  charts['chartRaceProgress'] = new Chart(document.getElementById('chartRaceProgress'), {
+    type: 'line',
+    data: {
+      labels: rows.map(r => r.doi),
+      datasets: [
+        { label: 'Tiến độ TH T10 (%)', data: rows.map(r => r.t10), borderColor: '#0284c7', tension: 0.25 },
+        { label: 'Tiến độ TH T11 (%)', data: rows.map(r => r.t11), borderColor: '#d97706', tension: 0.25 },
+        { label: '% Hoàn thành KH năm', data: rows.map(r => r.pct), borderColor: '#0f5132', borderWidth: 3, tension: 0.25 }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+  });
+
+  let tbody = rows.map(r => `<tr>
+    <td><strong>${r.doi}</strong></td>
+    <td>${r.org}</td>
+    <td class="num">${fmt(r.kh)}</td>
+    <td class="num"><strong>${fmt(r.lk)}</strong></td>
+    <td class="num">
+      <strong>${fmt(r.pct)}%</strong>
+      <div class="prog-wrap"><div class="prog-fill" style="width:${Math.min(r.pct, 100)}%"></div></div>
+    </td>
+    <td class="num">${fmt(r.t10)}%</td>
+    <td class="num">${fmt(r.t11)}%</td>
+    <td class="num ${r.diff >= 0 ? '' : 'text-danger'}">${r.diff >= 0 ? '+' : ''}${fmt(r.diff)}</td>
+    <td class="num"><strong>${fmt(r.need)}</strong></td>
+    <td class="num">${fmt(r.act)}</td>
+    <td class="center">${r.eta}</td>
+    <td><span class="badge ${r.alert ? 'badge-red' : (r.diff > 0 ? 'badge-green' : 'badge-blue')}">${r.note}</span></td>
+  </tr>`).join('');
+
+  document.getElementById('raceTable').innerHTML = `
+    <thead>
+      <tr>
+        <th>Đội</th><th>Tổ</th><th class="num">KH giao lại</th><th class="num">Lũy kế TH</th>
+        <th class="num">% KH năm</th><th class="num">TĐ T10</th><th class="num">TĐ T11</th>
+        <th class="num">Vượt/Hụt (tấn)</th><th class="num">Cần/ngày</th><th class="num">BQ TT/ngày</th>
+        <th class="center">Dự kiến 100%</th><th>Trạng thái / Nhắc nhở</th>
+      </tr>
+    </thead>
+    <tbody>${tbody}</tbody>
+  `;
+}
+
+// ==================== RENDER QUALITY TAB ====================
+function renderQualityTab() {
+  const org = document.getElementById('qualOrgFilter').value;
+  const rows = org === 'ALL' ? qualData : qualData.filter(r => r.org === org);
+
+  destroyChart('chartQualDefects');
+  charts['chartQualDefects'] = new Chart(document.getElementById('chartQualDefects'), {
+    type: 'bar',
+    data: {
+      labels: rows.map(r => r.doi),
+      datasets: [
+        {
+          label: 'BQ vết phạm/cây',
+          data: rows.map(r => r.bq),
+          backgroundColor: rows.map(r => r.bq > 0.110 ? '#dc2626' : '#198754'),
+          borderRadius: 6
+        },
+        {
+          label: 'Ngưỡng chú ý (0,110)',
+          data: rows.map(() => 0.110),
+          type: 'line',
+          borderColor: '#d97706',
+          borderDash: [5, 5],
+          pointRadius: 0
+        }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+  });
+
+  destroyChart('chartQualSkill');
+  charts['chartQualSkill'] = new Chart(document.getElementById('chartQualSkill'), {
+    type: 'bar',
+    data: {
+      labels: rows.map(r => r.doi),
+      datasets: [
+        {
+          label: 'Tỷ lệ Giỏi + Xuất sắc (%)',
+          data: rows.map(r => r.gxs),
+          backgroundColor: '#0284c7',
+          borderRadius: 6
+        }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } }
+  });
+
+  let tbody = rows.map(r => `<tr>
+    <td><strong>${r.doi}</strong></td>
+    <td>${r.org}</td>
+    <td class="num">${fmtInt(r.cn)}</td>
+    <td class="num"><span class="badge ${r.bq > 0.110 ? 'badge-red' : 'badge-green'}">${fmt(r.bq, 3)}</span></td>
+    <td class="num">${fmt(r.gkv)}%</td>
+    <td class="num">${fmt(r.lech)}%</td>
+    <td class="num">${fmt(r.can)}%</td>
+    <td class="num">${fmt(r.sat)}%</td>
+    <td class="num"><strong>${fmt(r.gxs, 1)}%</strong></td>
+  </tr>`).join('');
+
+  document.getElementById('qualTable').innerHTML = `
+    <thead>
+      <tr>
+        <th>Đội</th><th>Tổ</th><th class="num">Lượt CN KT</th><th class="num">BQ vết phạm/cây</th>
+        <th class="num">Góc không vuông</th><th class="num">Lệch miệng cạo</th>
+        <th class="num">Cạn vết</th><th class="num">Sát vết</th><th class="num">Giỏi + Xuất sắc</th>
+      </tr>
+    </thead>
+    <tbody>${tbody}</tbody>
+  `;
+}
+
+// Init all
+initOverviewCharts();
+renderYieldTab();
+renderRaceTab();
+renderQualityTab();
+</script>
+</body>
+</html>
