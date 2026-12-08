@@ -60,6 +60,7 @@ body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#1d6b41,transp
 .tp span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tp em{font-style:normal;color:var(--ac)}
 .kt u{display:block;text-decoration:none;color:var(--ac2);font-size:.68rem;margin-top:2px}
 .nt{margin-top:8px;font-size:.76rem;color:var(--mut);line-height:1.35}
+.cvc{border-top:4px solid var(--cc)}.cvi{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;background:#082a1b;margin-right:4px;font-size:1.1rem}.cvs{color:var(--mut);font-size:.78rem;margin:-2px 0 10px 2px}.sbg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sb{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:12px;background:#082a1b;border:1px solid var(--line);color:var(--tx);text-decoration:none;font-size:.78rem;min-width:0;transition:.2s}.sb:hover,.sb:active{border-color:var(--cc);transform:translateY(-2px)}.sb i{font-style:normal;font-size:1.1rem}.sb span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .err{color:#ffb454;font-size:.82rem;padding:8px}
 .ok{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ac);margin-right:6px}
 .bad{background:#ff7a7a}
@@ -86,6 +87,9 @@ body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#1d6b41,transp
   </div>
 </div>
 
+<div class="sec"><h2>📂 Công văn</h2></div>
+<div class="data" id="cv" style="margin-bottom:6px"></div>
+
 <div class="btns" id="btns"></div>
 
 <div class="sec"><h2>📊 Số liệu trọng tâm</h2><div><span id="stat"></span> <button id="rf" title="Làm mới">⟳</button></div></div>
@@ -103,6 +107,18 @@ const CFG = {
 // id = đoạn giữa /d/ và /edit. gid = số sau gid= (tab cần đọc). Mỗi chỉ số trong k có thể có g = gid tab khác.
 // Kiểu chỉ số: {l:nhãn, d:"down"|"right"|"self"|"join"} · {row:"tên dòng",c:cột} · {ext:"max"|"min",rx,nc,c}
 //   {agg:"min"|"max",rx,c,fc,ex:[...]} · {bars:1,nc,c,need} · {top:3,nc,c} · re = regex lấy số trong câu chữ
+const FOLDERS = [
+  {name:"Công văn đến", icon:"📥", color:"#4aa3ff", id:"1EfKssTsfxsScND9PZfpfhyjg6V8rbH0e", sub:"Lưu trữ theo nơi gửi đến", subs:[
+    {n:"Nội bộ Công ty PHK", i:"🏢", id:"1UmjBoJQwSuzCpWUd1-14GWq6FK2UVvg9"},
+    {n:"Tập đoàn VRG", i:"🌐", id:"1w0GLQICF0HoqoWtjWtAXHvwmT-BR9f90"},
+    {n:"Công ty Mẹ PHR", i:"🏛️", id:"1tAzta0TU5wJz83xTGUHUvbu3qZTHgGhW"},
+    {n:"Địa phương", i:"🏘️", id:"1PEkLXR0H8pceUSzbT8Hi7FZeRXpiBNg7"}]},
+  {name:"Công văn đi", icon:"📤", color:"#ffb454", id:"1m5ORN05zT3OdootCNsc-3nqYqaoBFB-P", sub:"Lưu trữ theo nơi nhận", subs:[
+    {n:"Nội bộ Công ty PHK", i:"🏢", id:"1FKs5Ppnokn1QAYRq02cvwDjO8lC1LMvA"},
+    {n:"Tập đoàn VRG", i:"🌐", id:"1GE1f-pNZnVqUI8pDteDbcPPhVM1ZVPPU"},
+    {n:"Công ty Mẹ PHR", i:"🏛️", id:"1gnkvVzuo5B395Z0rg2JATZQY9_-DO-pE"},
+    {n:"Địa phương", i:"🏘️", id:"1iSuptmp6djEpHvsL-hC3KQekAZ9ULUp1"}]}
+];
 const SHEETS = [
   {name:"Năng suất vườn cây", icon:"📈", id:"1YHpvaA7qZQRSkKgoBe5RgQ8zLhdkFcqUzdAdFvBkr8k", gid:"608511620", k:[
     {row:"NT 1",c:8,t:"NS Tổ 1 (kg/ha)"},
@@ -195,7 +211,8 @@ cal();
 
 /* ---------- Nút tròn ---------- */
 const url=s=>`https://docs.google.com/spreadsheets/d/${s.id}/edit${s.gid?`#gid=${s.gid}`:""}`;
-$("btns").innerHTML=SHEETS.map(s=>`<a class="rb" href="${url(s)}" target="_blank" rel="noopener"><i>${s.icon}</i><span><b>${s.name}</b><small>Mở liên kết ↗</small></span></a>`).join("");
+const furl=f=>`https://drive.google.com/drive/folders/${f.id}`;
+$("btns").innerHTML=SHEETS.map(s=>`<a class="rb" href="${url(s)}" target="_blank" rel="noopener"><i>${s.icon}</i><span><b>${s.name}</b><small>Mở liên kết ↗</small></span></a>`).join("")+FOLDERS.map(f=>`<a class="rb" href="${furl(f)}" target="_blank" rel="noopener"><i>${f.icon}</i><span><b>${f.name}</b><small>Mở liên kết ↗</small></span></a>`).join("");
 
 /* ---------- Số liệu trọng tâm (thời gian thực) ---------- */
 function csv(t){const r=[];let row=[],c="",q=false;
@@ -245,6 +262,8 @@ function topList(rs,k){
   return `<div class="bl"><h3>${esc(k.t)}</h3>${l.map(r=>`<div class="tp"><b>${esc(nz(r[0]))}</b><span>${esc(nz(r[k.nc]))}</span><em>${esc(nz(r[k.c]))} điểm</em></div>`).join("")}</div>`}
 function box(s,i){return `<div class="card"><div class="dh"><b>${s.icon} ${esc(s.name)}</b><a href="${url(s)}" target="_blank" rel="noopener">Mở liên kết ↗</a></div><div id="t${i}"><div class="err">Đang tải…</div></div></div>`}
 $("data").innerHTML=SHEETS.map(box).join("");
+const fbox=f=>`<div class="card cvc" style="--cc:${f.color}"><div class="dh"><b><span class="cvi">${f.icon}</span> ${esc(f.name)}</b><a href="${furl(f)}" target="_blank" rel="noopener">Mở liên kết ↗</a></div><div class="cvs">${esc(f.sub)}</div><div class="sbg">${f.subs.map(x=>`<a class="sb" href="https://drive.google.com/drive/folders/${x.id}" target="_blank" rel="noopener"><i>${x.i}</i><span>${esc(x.n)}</span></a>`).join("")}</div></div>`;
+$("cv").innerHTML=FOLDERS.map(fbox).join("");
 async function load(s,i){
   const el=$("t"+i),cache={},B=`https://docs.google.com/spreadsheets/d/${s.id}/`;
   const get=g=>cache[g]||(cache[g]=(async()=>{
