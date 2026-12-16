@@ -6,8 +6,8 @@
 <title>Cổng thông tin – Phòng Kỹ thuật Nông nghiệp</title>
 <style>
 :root{--bg:#07251a;--card:#0e3a27;--line:#1f6a45;--tx:#effaf3;--mut:#9fc7b0;--ac:#8ff0b4;--ac2:#ffd45c}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#1d6b41,transparent),var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:14px;max-width:1100px;margin-inline:auto}
+*{box-sizing:border-box}button,input{font-family:inherit}
+body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#1d6b41,transparent),var(--bg);color:var(--tx);font-family:'Times New Roman',Times,serif;font-size:17px;padding:14px;max-width:1100px;margin-inline:auto}
 .top{display:grid;gap:12px;grid-template-columns:1fr}
 @media(min-width:800px){.top{grid-template-columns:1.2fr 1fr}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
@@ -61,6 +61,11 @@ body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#1d6b41,transp
 .kt u{display:block;text-decoration:none;color:var(--ac2);font-size:.68rem;margin-top:2px}
 .nt{margin-top:8px;font-size:.76rem;color:var(--mut);line-height:1.35}
 .cvc{border-top:4px solid var(--cc)}.cvi{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;background:#082a1b;margin-right:4px;font-size:1.1rem}.cvs{color:var(--mut);font-size:.78rem;margin:-2px 0 10px 2px}.sbg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sb{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:12px;background:#082a1b;border:1px solid var(--line);color:var(--tx);text-decoration:none;font-size:.78rem;min-width:0;transition:.2s}.sb:hover,.sb:active{border-color:var(--cc);transform:translateY(-2px)}.sb i{font-style:normal;font-size:1.1rem}.sb span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rmc{border-top:4px solid var(--ac2)}
+.rmh{font-size:.72rem;letter-spacing:.06em;color:var(--mut);margin:10px 0 4px}
+.rmi{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:#082a1b;border:1px solid var(--line);margin-top:6px}
+.rmi.td{border-color:var(--ac2)}.rmi.tm{border-color:var(--ac)}.rmi.up{opacity:.85}
+.rme{font-size:1.4rem;line-height:1}.rmi b{font-size:.95rem}.rmw{font-style:italic;font-size:.82rem;color:var(--mut);margin-top:2px;line-height:1.35}
 .err{color:#ffb454;font-size:.82rem;padding:8px}
 .ok{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ac);margin-right:6px}
 .bad{background:#ff7a7a}
@@ -86,6 +91,8 @@ body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#1d6b41,transp
     <div class="grid" id="grid"></div>
   </div>
 </div>
+
+<div class="card rmc"><div class="dh"><b>🔔 Nhắc nhở lễ, Tết &amp; sinh nhật</b><span style="font-size:.75rem;color:var(--mut)">nhắc trước 1 ngày và đúng ngày</span></div><div id="rm"></div></div>
 
 <div class="sec"><h2>📂 Công văn</h2></div>
 <div class="data" id="cv" style="margin-bottom:6px"></div>
@@ -303,6 +310,107 @@ async function loadAll(){
 $("rf").onclick=loadAll;
 loadAll();setInterval(loadAll,CFG.refreshSec*1000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadAll()});
+/* ---------- Nhắc nhở lễ, Tết & sinh nhật (nhắc trước 1 ngày và đúng ngày) ---------- */
+// [ngày, tháng, tên, lời chúc] – dương lịch Việt Nam
+const RM_VN=[
+ [1,1,"Tết Dương lịch","Chúc năm mới an khang, thịnh vượng, vạn sự như ý!"],
+ [3,2,"Ngày thành lập Đảng Cộng sản Việt Nam","Tự hào truyền thống vẻ vang, đoàn kết một lòng xây dựng đơn vị vững mạnh."],
+ [8,3,"Quốc tế Phụ nữ 8/3","Chúc chị em luôn xinh đẹp, khỏe mạnh, hạnh phúc và thành công!"],
+ [30,4,"Ngày Giải phóng miền Nam","Tri ân thế hệ cha anh, cùng nhau gìn giữ hòa bình và xây dựng quê hương."],
+ [1,5,"Quốc tế Lao động 1/5 (Campuchia cũng nghỉ lễ)","Chúc toàn thể người lao động dồi dào sức khỏe, gặt hái nhiều thành quả!"],
+ [19,5,"Ngày sinh Chủ tịch Hồ Chí Minh","Học tập và làm theo tấm gương đạo đức Hồ Chí Minh."],
+ [1,6,"Quốc tế Thiếu nhi 1/6","Chúc các cháu luôn vui khỏe, ngoan ngoãn, học giỏi!"],
+ [28,6,"Ngày Gia đình Việt Nam","Chúc mỗi gia đình luôn êm ấm, yêu thương và hạnh phúc."],
+ [27,7,"Ngày Tổ quốc tri ân – Ngày Thương binh, liệt sĩ","Tri ân và biết ơn những người đã hy sinh vì Tổ quốc; chúc các gia đình chính sách luôn an khang, mạnh khỏe."],
+ [28,7,"Ngày thành lập Công đoàn Việt Nam","Chúc Công đoàn ngày càng vững mạnh, chăm lo tốt đời sống người lao động!"],
+ [2,9,"Quốc khánh 2/9","Chúc mừng Quốc khánh – tự hào Việt Nam!"],
+ [13,10,"Ngày Doanh nhân Việt Nam","Chúc các doanh nhân luôn vững vàng, sáng tạo và thành đạt."],
+ [20,10,"Ngày Phụ nữ Việt Nam 20/10","Chúc chị em ngày 20/10 ngập tràn hoa, nụ cười và niềm hạnh phúc!"],
+ [20,11,"Ngày Nhà giáo Việt Nam","Tri ân thầy cô – những người gieo tri thức và ước mơ."],
+ [24,11,"Ngày Văn hóa Việt Nam","Chúc mọi người gìn giữ và lan tỏa những giá trị văn hóa đẹp của dân tộc, sống tử tế và giàu bản sắc!"],
+ [22,12,"Ngày thành lập Quân đội nhân dân Việt Nam","Tri ân những người lính luôn giữ vững bình yên cho Tổ quốc."]
+];
+// [ngày âm, tháng âm, tên, lời chúc] – âm lịch Việt Nam
+const RM_VNL=[
+ [1,1,"Tết Nguyên đán – Mùng 1 Tết","Chúc mừng năm mới! Vạn sự như ý, an khang thịnh vượng, sức khỏe dồi dào!"],
+ [2,1,"Tết Nguyên đán – Mùng 2 Tết","Chúc cả nhà năm mới bình an, tiền vô như nước, gia đạo êm ấm!"],
+ [3,1,"Tết Nguyên đán – Mùng 3 Tết","Chúc một năm mới nhiều niềm vui, công việc hanh thông, vạn sự cát tường!"],
+ [15,1,"Rằm tháng Giêng (Tết Nguyên tiêu)","Chúc trăng rằm đầu năm mang đến bình an, may mắn cho mọi nhà."],
+ [3,3,"Tết Hàn thực","Chúc gia đình đầm ấm, sum vầy, nhớ về cội nguồn."],
+ [10,3,"Giỗ Tổ Hùng Vương","Uống nước nhớ nguồn – chúc mọi người một ngày giỗ Tổ ý nghĩa."],
+ [15,4,"Lễ Phật Đản","Chúc mọi người tâm an, thân khỏe, gặp nhiều điều lành."],
+ [5,5,"Tết Đoan Ngọ","Chúc mọi người sức khỏe, trừ bệnh tật, gặp nhiều may mắn."],
+ [15,7,"Lễ Vu Lan","Chúc mọi người luôn có cha mẹ bên cạnh, hiếu thảo và bình an."],
+ [15,8,"Tết Trung thu","Chúc các cháu rằm vui vẻ, gia đình sum vầy bên mâm cỗ trăng rằm."],
+ [23,12,"Ông Công, Ông Táo","Chúc gia đình một năm mới bình an, bếp lửa luôn ấm áp."]
+];
+// Campuchia – ngày cố định
+const RM_KH=[
+ [7,1,"Ngày chiến thắng chế độ diệt chủng (Campuchia)","Cùng ghi nhớ quá khứ, trân trọng hòa bình hôm nay."],
+ [14,4,"Tết Khmer – Chaul Chnam Thmey (ngày 1)","Suosdey Chnam Thmey! Chúc năm mới bình an, hạnh phúc và nhiều niềm vui."],
+ [15,4,"Tết Khmer – Chaul Chnam Thmey (ngày 2)","Chúc mừng năm mới Khmer! Chúc gia đình sum vầy, sức khỏe và thịnh vượng."],
+ [16,4,"Tết Khmer – Chaul Chnam Thmey (ngày 3)","Chúc mừng năm mới Khmer! Chúc một năm làm ăn thuận lợi, vạn sự như ý."],
+ [14,5,"Sinh nhật Quốc vương Norodom Sihamoni (Campuchia)","Chúc Quốc vương sức khỏe, Vương quốc Campuchia hòa bình, phát triển."],
+ [18,6,"Sinh nhật Thái hậu Norodom Monineath Sihanouk (Campuchia)","Chúc Thái hậu mạnh khỏe, bình an."],
+ [24,9,"Ngày Hiến pháp Campuchia","Chúc Vương quốc Campuchia ổn định và thịnh vượng."],
+ [15,10,"Ngày tưởng niệm Cố Quốc vương Norodom Sihanouk (Campuchia)","Tưởng nhớ vị Quốc vương cha của dân tộc."],
+ [29,10,"Ngày đăng quang Quốc vương Sihamoni (Campuchia)","Chúc Quốc vương và Vương quốc luôn bình an, phát triển."],
+ [9,11,"Quốc khánh Campuchia (Ngày Độc lập)","Chúc anh chị em người Campuchia ngày Độc lập thật vui và tự hào!"],
+ [29,12,"Ngày Hòa bình Campuchia","Chúc hòa bình và hạnh phúc luôn ngự trị khắp mọi nhà."]
+];
+// Campuchia – ngày thay đổi theo năm (dương lịch; CẬP NHẬT MỖI NĂM khi có thông báo chính thức)
+const RM_KHV={2027:[
+ [20,5,"Lễ Visak Bochea (Phật Đản Campuchia)","Chúc mọi người tâm an, thân khỏe, gặp nhiều điều lành."],
+ [24,5,"Lễ Hạ điền Hoàng gia (Campuchia)","Chúc một mùa vụ bội thu, mưa thuận gió hòa."],
+ [29,9,"Lễ Pchum Ben – ngày 1 (Campuchia)","Chúc mọi người tưởng nhớ tổ tiên, gia đình bình an."],
+ [30,9,"Lễ Pchum Ben – ngày 2 (Campuchia)","Chúc mọi người tưởng nhớ tổ tiên, gia đình bình an."],
+ [1,10,"Lễ Pchum Ben – ngày 3 (Campuchia)","Chúc mọi người tưởng nhớ tổ tiên, gia đình bình an."],
+ [12,11,"Lễ hội Đua ghe Bon Om Touk – ngày 1 (Campuchia)","Chúc lễ hội đua ghe vui vẻ, an toàn và nhiều niềm vui."],
+ [13,11,"Lễ hội Đua ghe Bon Om Touk – ngày 2 (Campuchia)","Chúc lễ hội đua ghe vui vẻ, an toàn và nhiều niềm vui."],
+ [14,11,"Lễ hội Đua ghe Bon Om Touk – ngày 3 (Campuchia)","Chúc lễ hội đua ghe vui vẻ, an toàn và nhiều niềm vui."]
+]};
+// Sinh nhật cán bộ nhân viên Phòng Kỹ thuật (chỉ ngày/tháng; c = cách gọi trong lời chúc)
+const RM_BD=[
+ {n:"Trần Văn Dương",c:"Sếp Dương",d:1,m:6},
+ {n:"Nguyễn Thành Đồng",c:"anh Đồng",d:17,m:3},
+ {n:"Nguyễn Đình Quảng",c:"anh Quảng",d:1,m:5},
+ {n:"Nguyễn Thế Lữ",c:"anh Lữ",d:12,m:7},
+ {n:"Trịnh Đình Hiến",c:"anh Hiến",d:3,m:2},
+ {n:"Neáng Na Lin",c:"bạn Na Lin",d:1,m:1},
+ {n:"Chau Ry",c:"bạn Chau Ry",d:10,m:3}
+];
+const RM_BW=[
+ "Chúc {c} tuổi mới sức khỏe dồi dào, công việc thuận lợi, gia đình hạnh phúc!",
+ "Chúc mừng sinh nhật {c}! Mong mọi điều tốt đẹp nhất luôn đến với {c} trong năm mới.",
+ "Một tuổi mới – thêm niềm vui, thêm thành công, thêm thật nhiều yêu thương. Chúc {c}!",
+ "Chúc {c} luôn giữ ngọn lửa nhiệt huyết, vững tay nghề, vững niềm tin và vui vẻ mỗi ngày.",
+ "Sinh nhật vui vẻ! Chúc {c} bình an, may mắn và gặt hái nhiều thành quả.",
+ "Chúc {c} mỗi ngày đều là một ngày đẹp: khỏe mạnh, bình yên và ngập tràn tiếng cười.",
+ "Cảm ơn {c} đã đồng hành cùng Phòng Kỹ thuật Nông nghiệp. Chúc {c} tuổi mới thật nhiều niềm vui!"
+];
+function rmOn(dt){
+  const d=dt.getDate(),m=dt.getMonth()+1,y=dt.getFullYear(),out=[];
+  RM_VN.forEach(x=>{if(x[0]===d&&x[1]===m)out.push({i:"🇻🇳",t:x[2],w:x[3]})});
+  const L=lunar(d,m,y);
+  if(!L.leap)RM_VNL.forEach(x=>{if(x[0]===L.d&&x[1]===L.m)out.push({i:"🏮",t:x[2],w:x[3]})});
+  const nx=new Date(y,m-1,d+1),N=lunar(nx.getDate(),nx.getMonth()+1,nx.getFullYear());
+  if(N.d===1&&N.m===1&&!N.leap)out.push({i:"🏮",t:"Giao thừa – Tất niên",w:"Chúc cả nhà đón giao thừa ấm áp, sang năm mới bình an và thịnh vượng!"});
+  RM_KH.concat(RM_KHV[y]||[]).forEach(x=>{if(x[0]===d&&x[1]===m)out.push({i:"🇰🇭",t:x[2],w:x[3]})});
+  RM_BD.forEach((p,k)=>{if(p.d===d&&p.m===m)out.push({i:"🎂",t:"Sinh nhật "+p.n,w:RM_BW[(k+y)%RM_BW.length].replace(/\{c\}/g,p.c)})});
+  return out}
+function rmRender(){
+  const el=$("rm");if(!el)return;
+  const n=new Date(),t0=new Date(n.getFullYear(),n.getMonth(),n.getDate()),t1=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);
+  const item=(x,c)=>`<div class="rmi ${c}"><span class="rme">${x.i}</span><div><b>${esc(x.t)}</b><div class="rmw">${esc(x.w)}</div></div></div>`;
+  const a=rmOn(t0),b=rmOn(t1);let h="";
+  if(a.length)h+=`<div class="rmh">HÔM NAY</div>`+a.map(x=>item(x,"td")).join("");
+  if(b.length)h+=`<div class="rmh">NGÀY MAI</div>`+b.map(x=>item(x,"tm")).join("");
+  if(!h){
+    h='<div class="rmh">Hôm nay và ngày mai không có ngày lễ hay sinh nhật.</div>';
+    for(let i=2;i<=120;i++){const dt=new Date(n.getFullYear(),n.getMonth(),n.getDate()+i),e=rmOn(dt);
+      if(e.length){h+=`<div class="rmh">SẮP TỚI · còn ${i} ngày (${p2(dt.getDate())}/${p2(dt.getMonth()+1)})</div>`+e.map(x=>item(x,"up")).join("");break}}}
+  el.innerHTML=h}
+rmRender();setInterval(rmRender,60000);
 })();
 </script>
 </body>
