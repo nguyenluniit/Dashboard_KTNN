@@ -129,7 +129,7 @@ body.ny .card:hover::before,body.ny .rb:hover::before{filter:drop-shadow(0 0 7px
   </div>
 </div>
 
-<div class="card rmc"><div class="dh"><b>🔔 Nhắc nhở lễ, Tết &amp; sinh nhật</b><span style="font-size:.75rem;color:var(--mut)">nhắc trước 1 ngày và đúng ngày</span></div><div id="rm"></div></div>
+<div class="card rmc"><div class="dh"><b>🔔 Nhắc nhở Lễ, Tết &amp; Sinh nhật</b></div><div id="rm"></div></div>
 
 <div class="sec"><h2>📂 Công văn</h2></div>
 <div class="data" id="cv" style="margin-bottom:6px"></div>
@@ -446,7 +446,7 @@ function rmRender(){
   if(a.length)h+=`<div class="rmh">HÔM NAY</div>`+a.map(x=>item(x,"td")).join("");
   if(b.length)h+=`<div class="rmh">NGÀY MAI</div>`+b.map(x=>item(x,"tm")).join("");
   if(!h){
-    h='<div class="rmh">Hôm nay và ngày mai không có ngày lễ hay sinh nhật.</div>';
+    h='';
     for(let i=2;i<=120;i++){const dt=new Date(n.getFullYear(),n.getMonth(),n.getDate()+i),e=rmOn(dt);
       if(e.length){h+=`<div class="rmh">SẮP TỚI · còn ${i} ngày (${p2(dt.getDate())}/${p2(dt.getMonth()+1)})</div>`+e.map(x=>item(x,"up")).join("");break}}}
   el.innerHTML=h}
