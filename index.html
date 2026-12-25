@@ -84,26 +84,26 @@ body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#1d6b41,transp
 .card:active,.rb:active,.kt:active,.sb:active,.rmi:active{filter:brightness(1.25)}
 .rb:focus-visible,.sb:focus-visible,.dh a:focus-visible,.nt a:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.card,.rb,.kt,.sb,.rmi,.grid .c{transition:none;transform:none!important}}
-/* ===== Giáng sinh (chỉ hoạt động khi body có class xmas) ===== */
+/* ===== Năm mới 2027 (chỉ hoạt động khi body có class ny) ===== */
 #snow,#xbg,#xft,#xlt,#xb{display:none}
-body.xmas #snow{display:block;position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:60}
-body.xmas #xbg{display:block;position:fixed;left:0;right:0;top:0;bottom:0;z-index:-1;pointer-events:none;overflow:hidden}
-body.xmas #xbg::before{content:"";position:absolute;inset:0;background:radial-gradient(700px 420px at 100% 0,rgba(220,50,60,.16),transparent),radial-gradient(620px 420px at 0 35%,rgba(255,215,120,.07),transparent)}
-body.xmas #xbg svg{position:absolute;left:0;bottom:0;width:100%;height:30vh;min-height:170px;max-height:320px;opacity:.55}
-body.xmas #xlt{display:block;position:fixed;left:0;right:0;top:0;height:16px;z-index:55;pointer-events:none;
- background:radial-gradient(circle at 10px 9px,#ff5a5a 0 3.6px,transparent 4.4px),radial-gradient(circle at 30px 9px,#ffd45c 0 3.6px,transparent 4.4px),radial-gradient(circle at 50px 9px,#4be38a 0 3.6px,transparent 4.4px),radial-gradient(circle at 70px 9px,#5aa9ff 0 3.6px,transparent 4.4px),linear-gradient(transparent 5px,rgba(255,255,255,.28) 5px 6px,transparent 6px);
- background-size:80px 16px;background-repeat:repeat-x;animation:xtw 2.4s ease-in-out infinite alternate}
+body.ny #snow{display:block;position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:60}
+body.ny #xbg{display:block;position:fixed;left:0;right:0;top:0;bottom:0;z-index:-1;pointer-events:none;overflow:hidden}
+body.ny #xbg::before{content:"";position:absolute;inset:0;background:radial-gradient(800px 480px at 85% 0,rgba(255,200,80,.17),transparent),radial-gradient(700px 480px at 0 30%,rgba(150,90,255,.13),transparent)}
+body.ny #xbg svg{position:absolute;left:0;bottom:0;width:100%;height:32vh;min-height:180px;max-height:340px;opacity:.6}
+body.ny #xlt{display:block;position:fixed;left:0;right:0;top:0;height:16px;z-index:55;pointer-events:none;
+ background:radial-gradient(circle at 10px 9px,#ffd45c 0 3.6px,transparent 4.4px),radial-gradient(circle at 30px 9px,#fff 0 3.2px,transparent 4px),radial-gradient(circle at 50px 9px,#ff8a5a 0 3.6px,transparent 4.4px),radial-gradient(circle at 70px 9px,#ffe9a0 0 3.2px,transparent 4px),linear-gradient(transparent 5px,rgba(255,215,100,.4) 5px 6px,transparent 6px);
+ background-size:80px 16px;background-repeat:repeat-x;animation:xtw 2.2s ease-in-out infinite alternate}
 @keyframes xtw{from{opacity:.55}to{opacity:1}}
-body.xmas #xb{display:inline-block;margin-top:8px;padding:5px 12px;border-radius:999px;font-size:.85rem;background:linear-gradient(90deg,rgba(214,48,60,.35),rgba(46,160,90,.35));border:1px solid rgba(255,255,255,.22)}
-body.xmas #xft{display:block;margin:26px 0 0;text-align:center}
-body.xmas #xft svg{display:block;width:100%;height:190px}
-body.xmas #xft .xtx{margin-top:-1px;padding:8px 6px 12px;background:#fff;color:#1f6b45;font-size:.95rem;border-radius:0 0 14px 14px}
-body.xmas .card::before,body.xmas .rb::before{content:"";position:absolute;pointer-events:none;background-repeat:repeat-x;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3));
- background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='14' viewBox='0 0 64 14'%3E%3Cpath d='M0 14V9Q8 0 16 8Q24 3 32 9Q40 0 48 8Q56 3 64 9V14Z' fill='%23f4f9ff'/%3E%3C/svg%3E")}
-body.xmas .card::before{left:20px;right:20px;top:-8px;height:14px;background-size:64px 14px}
-body.xmas .rb::before{left:14px;right:14px;top:-6px;height:10px;background-size:46px 10px}
-body.xmas .card:hover::before,body.xmas .rb:hover::before{filter:drop-shadow(0 0 5px rgba(255,255,255,.7))}
-@media (prefers-reduced-motion:reduce){body.xmas #xlt{animation:none}}
+body.ny #xb{display:inline-block;margin-top:8px;padding:5px 12px;border-radius:999px;font-size:.85rem;background:linear-gradient(90deg,rgba(255,200,70,.35),rgba(170,100,255,.3));border:1px solid rgba(255,225,130,.45)}
+body.ny #xft{display:block;margin:26px 0 0;text-align:center}
+body.ny #xft svg{display:block;width:100%;height:200px}
+body.ny #xft .xtx{margin-top:-1px;padding:8px 6px 12px;background:#fff8e1;color:#8a5a00;font-size:.95rem;border-radius:0 0 14px 14px}
+body.ny .card::before,body.ny .rb::before{content:"";position:absolute;pointer-events:none;background-repeat:repeat-x;filter:drop-shadow(0 0 3px rgba(255,210,90,.55));
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='12' viewBox='0 0 48 12'%3E%3Cpath d='M0 6H48' stroke='%23f5c542' stroke-opacity='.55'/%3E%3Cpath d='M24 0L26 5L31 6L26 7L24 12L22 7L17 6L22 5Z' fill='%23ffd86b'/%3E%3Ccircle cx='6' cy='6' r='1.6' fill='%23fff'/%3E%3Ccircle cx='42' cy='6' r='1.6' fill='%23fff'/%3E%3C/svg%3E")}
+body.ny .card::before{left:20px;right:20px;top:-6px;height:12px;background-size:48px 12px}
+body.ny .rb::before{left:14px;right:14px;top:-5px;height:10px;background-size:40px 10px}
+body.ny .card:hover::before,body.ny .rb:hover::before{filter:drop-shadow(0 0 7px rgba(255,225,120,.95))}
+@media (prefers-reduced-motion:reduce){body.ny #xlt{animation:none}}
 </style>
 </head>
 <body>
@@ -148,7 +148,7 @@ const CFG = {
   name: "Phòng Kỹ thuật Nông nghiệp",
   title: "Công ty TNHH Phát triển Cao su Phước Hòa Kampong Thom",
   refreshSec: 120,
-  xmas: "auto",            // hiệu ứng Giáng sinh: "auto" = tự bật 01/12 – 05/01 | true = luôn bật | false = tắt          // tự cập nhật số liệu mỗi N giây
+  newyear: "auto",         // hiệu ứng Năm mới 2027: "auto" = tự bật 01/12 – 05/01 | true = luôn bật | false = tắt          // tự cập nhật số liệu mỗi N giây
   tz: 7                    // múi giờ (Campuchia/Việt Nam = 7)
 };
 // id = đoạn giữa /d/ và /edit. gid = số sau gid= (tab cần đọc). Mỗi chỉ số trong k có thể có g = gid tab khác.
@@ -451,45 +451,51 @@ function rmRender(){
       if(e.length){h+=`<div class="rmh">SẮP TỚI · còn ${i} ngày (${p2(dt.getDate())}/${p2(dt.getMonth()+1)})</div>`+e.map(x=>item(x,"up")).join("");break}}}
   el.innerHTML=h}
 rmRender();setInterval(rmRender,60000);
-/* ---------- Giáng sinh: tuyết rơi, cây thông, người tuyết ---------- */
-function xmasScene(p){
-  const pine=(x,y,s,sh)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-4" y="-8" width="8" height="12" fill="#5b3a29"/><polygon points="0,-112 24,-72 -24,-72" fill="${sh[0]}"/><polygon points="0,-92 32,-46 -32,-46" fill="${sh[1]}"/><polygon points="0,-62 42,-6 -42,-6" fill="${sh[2]}"/><polygon points="0,-112 9,-98 -9,-98" fill="#f4f9ff"/><polygon points="0,-92 12,-76 -12,-76" fill="#f4f9ff" opacity=".9"/><polygon points="0,-62 16,-42 -16,-42" fill="#f4f9ff" opacity=".85"/><circle cx="-14" cy="-30" r="3" fill="#ff5a5a"/><circle cx="12" cy="-50" r="3" fill="#ffd45c"/><circle cx="-6" cy="-70" r="2.6" fill="#5aa9ff"/></g>`;
-  const g=["#1f7a4b","#27925a","#2fa869"],g2=["#18613b","#1f7a4b","#27925a"];
-  const man=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle cx="0" cy="-34" r="34" fill="#f8fbff" stroke="#c9dcee" stroke-width="2"/><circle cx="0" cy="-86" r="25" fill="#f8fbff" stroke="#c9dcee" stroke-width="2"/><circle cx="0" cy="-122" r="18" fill="#f8fbff" stroke="#c9dcee" stroke-width="2"/><rect x="-24" y="-104" width="48" height="9" rx="4" fill="#e23b45"/><rect x="8" y="-104" width="9" height="26" rx="3" fill="#e23b45"/><rect x="-14" y="-152" width="28" height="22" fill="#2b2f3a"/><rect x="-22" y="-134" width="44" height="6" rx="2" fill="#2b2f3a"/><circle cx="-6" cy="-126" r="2.3" fill="#222"/><circle cx="6" cy="-126" r="2.3" fill="#222"/><polygon points="0,-120 18,-116 0,-113" fill="#ff8a2a"/><circle cx="0" cy="-90" r="2.6" fill="#333"/><circle cx="0" cy="-78" r="2.6" fill="#333"/><circle cx="0" cy="-34" r="2.8" fill="#333"/><circle cx="0" cy="-22" r="2.8" fill="#333"/><line x1="-24" y1="-86" x2="-52" y2="-104" stroke="#5b3a29" stroke-width="4" stroke-linecap="round"/><line x1="24" y1="-86" x2="52" y2="-100" stroke="#5b3a29" stroke-width="4" stroke-linecap="round"/></g>`;
-  const star=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity=".8"/>`;
-  return `<svg viewBox="0 0 1200 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-  ${star(120,40,1.6)}${star(260,70,1.2)}${star(430,28,1.4)}${star(700,50,1.3)}${star(880,26,1.6)}${star(1040,64,1.2)}${star(1150,30,1.4)}
-  <path d="M0 260V222Q150 196 300 216T600 210T900 214T1200 204V260Z" fill="#eaf3fb"/>
-  <path d="M0 260V238Q200 222 400 236T800 232T1200 228V260Z" fill="#fff"/>
-  ${pine(60,236,1.1,g2)}${pine(165,242,.8,g)}${pine(340,240,.75,g)}${pine(470,238,1.15,g2)}${pine(750,238,1.25,g2)}${pine(870,243,.8,g)}${pine(1030,240,1.0,g2)}${pine(1140,236,1.2,g)}
-  ${man(612,244,.95)}
-  </svg>`;
+/* ---------- Năm mới 2027: pháo hoa, kim tuyến, thành phố đêm ---------- */
+function nyScene(full){
+  let b="",seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+  const xs=[0,70,130,200,270,340,420,480,880,950,1020,1090,1150];
+  xs.forEach((x,i)=>{const w=48+(i%3)*14,h=40+Math.round(rnd()*95);b+=`<rect x="${x}" y="${250-h}" width="${w}" height="${h}" fill="#141a3a"/>`;
+    for(let j=0;j<Math.floor(h/16);j++)for(let k=0;k<Math.floor(w/16);k++)if(rnd()>.55)b+=`<rect x="${x+5+k*15}" y="${250-h+6+j*16}" width="5" height="7" fill="#ffd45c" opacity=".85"/>`});
+  b+=`<rect x="0" y="248" width="1200" height="12" fill="#0d1130"/>`;
+  const fw=(x,y,r,c)=>{let g="";for(let a=0;a<12;a++){const t=a*Math.PI/6,c1=Math.cos(t),s1=Math.sin(t);g+=`<line x1="${x+c1*r*.35}" y1="${y+s1*r*.35}" x2="${x+c1*r}" y2="${y+s1*r}" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/><circle cx="${x+c1*r*1.15}" cy="${y+s1*r*1.15}" r="2" fill="${c}"/>`}return g};
+  b+=fw(150,70,34,"#ffd45c")+fw(1040,60,40,"#ff7aa8")+fw(1130,130,24,"#7ad7ff")+fw(300,110,22,"#b88cff");
+  if(full)b+=`<text x="600" y="120" text-anchor="middle" font-family="'Times New Roman',serif" font-weight="700" font-size="104" fill="#ffd45c" stroke="#fff3c4" stroke-width="1.5" style="filter:drop-shadow(0 0 12px rgba(255,200,60,.75))">2027</text>`;
+  if(full)b+=`<text x="600" y="150" text-anchor="middle" font-family="'Times New Roman',serif" font-size="22" fill="#fff" opacity=".9" letter-spacing="6">HAPPY NEW YEAR</text>`;
+  const gl=(x)=>`<g transform="translate(${x} 232)"><path d="M-14 -30H14L10 -8Q0 -2 -10 -8Z" fill="#fff" fill-opacity=".25" stroke="#ffe9a0" stroke-width="2"/><rect x="-1.5" y="-8" width="3" height="14" fill="#ffe9a0"/><rect x="-9" y="6" width="18" height="3" rx="1.5" fill="#ffe9a0"/><circle cx="4" cy="-20" r="2" fill="#ffd45c"/><circle cx="-4" cy="-14" r="1.6" fill="#ffd45c"/></g>`;
+  if(full)b+=gl(560)+gl(640);
+  return `<svg viewBox="0 0 1200 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${b}</svg>`;
 }
-function xmasInit(){
-  const mode=CFG.xmas,n=new Date(),md=(n.getMonth()+1)*100+n.getDate();
+function nyInit(){
+  const mode=CFG.newyear,n=new Date(),md=(n.getMonth()+1)*100+n.getDate();
   const on=mode===true||(mode==="auto"&&(md>=1201||md<=105));
   if(!on)return;
-  document.body.classList.add("xmas");
-  $("xbg").innerHTML=xmasScene("a");
-  $("xft").innerHTML=xmasScene("b")+'<div class="xtx">🎄 Giáng sinh an lành · Merry Christmas &amp; Happy New Year 🎅</div>';
-  $("xlt").innerHTML="";
-  const badge=()=>{const t=new Date(),y=t.getMonth()===0?t.getFullYear()-1:t.getFullYear(),
-    d=Math.round((new Date(y,11,25)-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5);
-    $("xb").textContent=d>0?`🎄 Còn ${d} ngày đến Giáng sinh`:d===0?"🎅 Hôm nay là Giáng sinh – Merry Christmas!":"🎄 Giáng sinh an lành, năm mới hạnh phúc!"};
+  document.body.classList.add("ny");
+  $("xbg").innerHTML=nyScene();
+  $("xft").innerHTML=nyScene(true)+'<div class="xtx">🎆 Chúc mừng năm mới 2027 · An khang thịnh vượng · Vạn sự như ý 🥂</div>';
+  const badge=()=>{const t=new Date(),y=t.getFullYear(),
+    d=Math.round((new Date(t.getMonth()===0?y:y+1,0,1)-new Date(y,t.getMonth(),t.getDate()))/864e5);
+    $("xb").textContent=t.getMonth()===0?(d===0?"🎉 Chúc mừng năm mới "+y+"!":"🎊 Năm mới "+y+" – vạn sự như ý"):`🎆 Còn ${d} ngày đến năm mới ${y+1}`};
   badge();setInterval(badge,60000);
   const cv=$("snow"),cx=cv.getContext("2d"),reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let W=0,H=0,fl=[],raf=0;
-  const size=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;const c=Math.round(Math.min(70,Math.max(26,W/24)));
-    fl=[];for(let i=0;i<c;i++)fl.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.6,v:.35+Math.random()*.85,s:Math.random()*6.28,a:.45+Math.random()*.55})};
-  const draw=()=>{cx.clearRect(0,0,W,H);cx.fillStyle="#fff";
-    for(const f of fl){cx.globalAlpha=f.a;cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.283);cx.fill()}};
-  const step=()=>{for(const f of fl){f.y+=f.v;f.s+=.012;f.x+=Math.sin(f.s)*.45;
-    if(f.y>H+6){f.y=-6;f.x=Math.random()*W}if(f.x>W+6)f.x=-6;if(f.x<-6)f.x=W+6}draw();raf=requestAnimationFrame(step)};
+  const COL=["#ffd45c","#ff7aa8","#7ad7ff","#b88cff","#ffffff","#ff9a5a","#7dffb0"];
+  let W=0,H=0,cf=[],ps=[],raf=0,tk=0;
+  const size=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;const c=Math.round(Math.min(46,Math.max(18,W/30)));
+    cf=[];for(let i=0;i<c;i++)cf.push({x:Math.random()*W,y:Math.random()*H,w:2+Math.random()*3,h:3+Math.random()*5,v:.3+Math.random()*.7,s:Math.random()*6.28,r:Math.random()*6.28,c:COL[i%COL.length],a:.5+Math.random()*.5})};
+  const burst=()=>{const x=W*(.1+Math.random()*.8),y=H*(.1+Math.random()*.42),c=COL[Math.floor(Math.random()*COL.length)],k=W<600?26:40,sp=1.6+Math.random()*1.8;
+    for(let i=0;i<k;i++){const a=i/k*6.283,v=sp*(.7+Math.random()*.3);ps.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c})}};
+  const draw=()=>{cx.clearRect(0,0,W,H);
+    for(const f of cf){cx.save();cx.globalAlpha=f.a;cx.translate(f.x,f.y);cx.rotate(f.r);cx.fillStyle=f.c;cx.fillRect(-f.w/2,-f.h/2,f.w,f.h);cx.restore()}
+    for(const p of ps){cx.globalAlpha=Math.max(p.l,0);cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,1.9,0,6.283);cx.fill()}cx.globalAlpha=1};
+  const step=()=>{tk++;if(tk%95===1)burst();
+    for(const f of cf){f.y+=f.v;f.s+=.02;f.x+=Math.sin(f.s)*.5;f.r+=.03;if(f.y>H+8){f.y=-8;f.x=Math.random()*W}}
+    for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.vx*=.982;p.vy=p.vy*.982+.035;p.l-=.014}
+    ps=ps.filter(p=>p.l>0);draw();raf=requestAnimationFrame(step)};
   size();addEventListener("resize",()=>{size();if(reduce)draw()});
-  if(reduce)draw();else step();
-  document.addEventListener("visibilitychange",()=>{if(reduce)return;if(document.hidden)cancelAnimationFrame(raf);else{cancelAnimationFrame(raf);step()}});
+  if(reduce){burst();for(let i=0;i<3;i++)burst();draw()}else step();
+  document.addEventListener("visibilitychange",()=>{if(reduce)return;cancelAnimationFrame(raf);if(!document.hidden)step()});
 }
-xmasInit();
+nyInit();
 })();
 </script>
 </body>
